@@ -2216,7 +2216,7 @@
   }
   .wb-divider { width: 18px; height: 1px; background: #E8B81C44; }
 
-  .dashboard-view, .study-deck {
+  .dashboard-view, .study-deck, .quiz-view {
     display: none;
     position: fixed;
     inset: var(--header-h) 0 0 0;
@@ -2225,8 +2225,157 @@
     padding: 34px 48px;
     background: radial-gradient(circle at 50% 0%, #E8B81C11, transparent 32%), #121009;
   }
-  .dashboard-view.active, .study-deck.active { display: block; }
-  .dashboard-inner, .study-inner { max-width: 1080px; margin: 0 auto; }
+  .dashboard-view.active, .study-deck.active, .quiz-view.active { display: block; }
+  .dashboard-inner, .study-inner, .quiz-inner { max-width: 1080px; margin: 0 auto; }
+  .quiz-inner { max-width: 980px; }
+
+  /* ===== DAILY QUIZ ===== */
+  .quiz-card {
+    border: 1px solid #4A402D;
+    background: linear-gradient(180deg, #211F19, #020202 42%);
+    padding: 28px 30px;
+    border-radius: 3px;
+    position: relative;
+    overflow: hidden;
+  }
+  .quiz-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 12px; flex-wrap: wrap; }
+  .quiz-pill {
+    font-family: 'Montserrat', monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    color: #9a8f72; padding: 0; position: relative; padding-left: 14px;
+  }
+  .quiz-pill::before { content:''; position:absolute; left:0; top:50%; width:7px; height:1px; background:var(--gold); }
+  .quiz-streak { font-family: 'Montserrat', monospace; font-size: 11px; color: #C4BAAA; letter-spacing: .5px; }
+  .quiz-streak b { color: var(--gold); }
+  .quiz-progress-track { height: 3px; border-radius: 0; background: #2B261D; overflow: hidden; margin-bottom: 22px; }
+  .quiz-progress-fill { height: 100%; background: var(--gold); width: 0; transition: width .35s ease; }
+  .quiz-qtext { font-family: 'Cinzel', serif; color: #F7F1E5; font-size: 22px; line-height: 1.4; margin-bottom: 18px; }
+  .quiz-svg { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto 22px; color: #B8B0A2;
+    background: #050505; border: 1px solid #2B261D; border-radius: 3px; padding: 8px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 9px; }
+  .quiz-opt {
+    text-align: left; border: 1px solid #403827; background: #060605; color: #E4D8BD;
+    padding: 13px 16px; border-radius: 2px; cursor: pointer; font-family: 'Montserrat', monospace; font-size: 13px;
+    line-height: 1.4; transition: border-color .15s, background .15s; display: flex; gap: 11px; align-items: flex-start;
+  }
+  .quiz-opt .quiz-opt-key { color: var(--gold); font-weight: 700; flex-shrink: 0; }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--gold); background: #E8B81C10; }
+  .quiz-opt:disabled { cursor: default; opacity: 1; }
+  .quiz-opt.correct { border-color: #3DBE7A; background: #3DBE7A1c; color: #CFF2DE; }
+  .quiz-opt.wrong { border-color: #E06A5A; background: #E06A5A1c; color: #F6D6CF; }
+  .quiz-explain {
+    margin-top: 18px; border-left: 2px solid var(--gold); background: #E8B81C09;
+    padding: 14px 16px; border-radius: 0; color: #C9C0B0; font-size: 13px; line-height: 1.55; display: none;
+  }
+  .quiz-explain.show { display: block; }
+  .quiz-explain b { color: var(--gold); }
+  .quiz-actions { margin-top: 22px; display: flex; justify-content: flex-end; gap: 12px; }
+  .quiz-btn {
+    border: 1px solid var(--gold); background: var(--gold); color: #0B0A07; padding: 12px 26px; border-radius: 2px;
+    font-family: 'Montserrat', monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer;
+  }
+  .quiz-btn.ghost { background: transparent; color: var(--gold); }
+  .quiz-btn:disabled { opacity: .4; cursor: not-allowed; }
+  .quiz-score-ring { font-family: 'Cinzel', serif; font-size: 54px; color: var(--gold); text-align: center; margin: 6px 0 2px; }
+  .quiz-score-sub { text-align: center; color: #B8B0A2; font-size: 13px; margin-bottom: 20px; }
+  .quiz-review-row { display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #2B261D; font-size: 12px; color: #C4BAAA; }
+  .quiz-review-row .ic { flex-shrink: 0; font-weight: 700; }
+  .quiz-review-row .ic.ok { color: #3DBE7A; } .quiz-review-row .ic.no { color: #E06A5A; }
+  .quiz-lead { color:#B8B0A2; font-size:13px; line-height:1.6; margin-bottom:6px; }
+
+  /* XP bar + level */
+  .quiz-xpbar-wrap { margin-bottom:18px; }
+  .quiz-xp-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-family:'Montserrat',monospace; }
+  .quiz-lvl { font-size:10px; letter-spacing:2px; color:#0B0A07; background:var(--gold); padding:3px 8px; border-radius:1px; font-weight:700; }
+  .quiz-xp-num { font-size:11px; color:#9a8f72; letter-spacing:1px; text-transform:uppercase; font-family:'Montserrat',monospace; }
+  .quiz-xp-track { height:4px; border-radius:0; background:#2B261D; overflow:hidden; }
+  .quiz-xp-fill { height:100%; background:var(--gold); transition:width .6s cubic-bezier(.2,.7,.2,1); }
+  .quiz-xp-sub { font-family:'Montserrat',monospace; font-size:10px; color:#8a8275; margin-top:6px; letter-spacing:1px; text-transform:uppercase; }
+
+  /* daily login bonus */
+  .quiz-login { display:flex; gap:12px; align-items:center; border:1px solid #4A402D; border-left:2px solid var(--gold); background:#130F07;
+    border-radius:0; padding:12px 16px; margin-bottom:16px; color:#D8CFBD; font-size:13px; line-height:1.45;
+    opacity:0; transform:translateY(-6px); transition:opacity .4s, transform .4s; }
+  .quiz-login.show { opacity:1; transform:none; }
+  .quiz-login b { font-family:'Montserrat',monospace; font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--gold); }
+  .quiz-login-sub { font-size:11px; color:#8a8275; }
+
+  /* case-study scenario box */
+  .quiz-case { border-left:2px solid var(--gold); background:#E8B81C09; border-radius:0;
+    padding:14px 16px; margin-bottom:16px; color:#CFC7B6; font-size:13px; line-height:1.6; }
+  .quiz-case table { border-collapse:collapse; margin:4px 0 2px; width:100%; font-size:12px; }
+  .quiz-case th, .quiz-case td { border:1px solid #4A402D; padding:6px 10px; text-align:center; color:#E4D8BD; }
+  .quiz-case th { background:#2B261D; color:var(--gold); }
+
+  /* timer */
+  .quiz-timer { font-family:'Montserrat',monospace; font-size:12px; color:#9a8f72; letter-spacing:1.5px;
+    border-bottom:1px solid #4A402D; padding:2px 2px 4px; transition:color .2s,border-color .2s; }
+  .quiz-timer.low { color:#E06A5A; border-color:#E06A5A; animation:qpulse 1s infinite; }
+  @keyframes qpulse { 0%,100%{opacity:1;} 50%{opacity:.45;} }
+
+  /* correct-option pop */
+  .quiz-opt.pop { animation:qpop .45s ease; }
+  @keyframes qpop { 0%{transform:scale(1);} 40%{transform:scale(1.02);} 100%{transform:scale(1);} }
+
+  /* confetti (gold flecks, restrained) */
+  .quiz-confetti { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:6; }
+  .quiz-confetti i { position:absolute; width:5px; height:5px; border-radius:0; opacity:0; animation-name:qconf; animation-timing-function:cubic-bezier(.2,.6,.3,1); animation-fill-mode:forwards; }
+  @keyframes qconf { 0%{opacity:1; transform:translate(0,0) rotate(0);} 100%{opacity:0; transform:translate(var(--dx),460px) rotate(var(--rot));} }
+
+  /* equilibrium reward animation */
+  .quiz-eq { display:flex; align-items:center; gap:16px; margin-bottom:12px; }
+  .quiz-eq-svg { width:120px; height:90px; flex-shrink:0; }
+  .eq-d, .eq-s { stroke-dasharray:96; stroke-dashoffset:96; animation:eqdraw .5s ease forwards; }
+  .eq-s { animation-delay:.08s; }
+  @keyframes eqdraw { to { stroke-dashoffset:0; } }
+  .eq-dot { transform-box:fill-box; transform-origin:center; opacity:0; animation:eqpop .42s .5s ease forwards; }
+  @keyframes eqpop { 0%{opacity:0; transform:scale(0);} 60%{transform:scale(1.6);} 100%{opacity:1; transform:scale(1);} }
+  .eq-ring { transform-box:fill-box; transform-origin:center; opacity:0; animation:eqring .75s .55s ease-out forwards; }
+  @keyframes eqring { 0%{opacity:.85; transform:scale(1);} 100%{opacity:0; transform:scale(3.6);} }
+  .quiz-xp-pop { font-family:'Cinzel',serif; font-size:30px; color:var(--gold); line-height:1; opacity:0; animation:xppop .5s .35s ease forwards; }
+  @keyframes xppop { 0%{opacity:0; transform:translateY(10px) scale(.8);} 100%{opacity:1; transform:none;} }
+  .quiz-eq-tags { margin-top:8px; display:flex; flex-wrap:wrap; gap:6px; }
+  .quiz-tag { font-family:'Montserrat',monospace; font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:#9a8f72; border:1px solid #4A402D; border-radius:1px; padding:4px 8px; }
+  .quiz-tag.combo { color:var(--gold); border-color:#6b561a; }
+  .quiz-tag.speed { color:#cdbf9a; border-color:#4A402D; }
+
+  /* results XP + level-up */
+  .quiz-xp-earned { text-align:center; font-family:'Cinzel',serif; color:var(--gold); font-size:22px; letter-spacing:.5px; margin-bottom:8px; }
+  .quiz-xp-note { color:#8a8275; font-size:11px; font-family:'Montserrat',monospace; }
+  .quiz-levelup { text-align:center; font-family:'Montserrat',monospace; font-size:12px; letter-spacing:3px; text-transform:uppercase; color:var(--gold);
+    background:transparent; border:1px solid var(--gold); border-radius:2px; padding:11px; margin:4px 0 2px; opacity:0; transform:translateY(-4px); transition:opacity .45s, transform .45s; }
+  .quiz-levelup.show { opacity:1; transform:none; }
+
+  /* live equilibrium graph layout */
+  .quiz-live-wrap { display:flex; gap:22px; align-items:flex-start; }
+  .quiz-graph-panel { flex:0 0 300px; position:sticky; top:0; }
+  .quiz-q-panel { flex:1 1 auto; min-width:0; }
+  .quiz-live-svg { width:100%; height:auto; background:#050505; border:1px solid #2B261D; border-radius:3px; padding:8px; display:block; }
+  .quiz-live-status { margin-top:10px; font-family:'Montserrat',monospace; font-size:10.5px; text-transform:uppercase; text-align:center; padding:8px; border-radius:2px; letter-spacing:1px; line-height:1.4; transition:color .3s, background .3s; }
+  .quiz-live-status.ok { color:#3DBE7A; background:#3DBE7A1c; }
+  .quiz-live-status.warn { color:#EAC23E; background:#E8B81C14; }
+  .quiz-live-status.bad { color:#E06A5A; background:#E06A5A18; }
+  .quiz-live-hint { margin-top:8px; font-size:10px; color:#8a8275; text-align:center; line-height:1.45; }
+  .quiz-live-svg.shake { animation:qshake .42s; }
+  @keyframes qshake { 0%,100%{transform:translateX(0);} 20%{transform:translateX(-7px);} 40%{transform:translateX(7px);} 60%{transform:translateX(-4px);} 80%{transform:translateX(4px);} }
+  .eqburst { transform-box:fill-box; transform-origin:center; animation:eqburst .75s ease-out; }
+  @keyframes eqburst { 0%{opacity:.9; transform:scale(1);} 100%{opacity:0; transform:scale(4.5);} }
+  .quiz-xp-line { font-family:'Cinzel',serif; font-size:21px; color:var(--gold); margin-bottom:10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .quiz-finalgraph { max-width:300px; margin:8px auto 14px; }
+  @media (max-width:760px){
+    .quiz-live-wrap { flex-direction:column; }
+    .quiz-graph-panel { flex:none; width:100%; max-width:320px; margin:0 auto; position:static; }
+  }
+
+  /* light-mode for new quiz pieces */
+  body[data-theme="light"] .quiz-live-svg { background:var(--panel-bg); border-color:var(--panel-border); }
+  body[data-theme="light"] .quiz-live-hint { color:var(--text-secondary); }
+  body[data-theme="light"] .quiz-case { color:var(--text-secondary); }
+  body[data-theme="light"] .quiz-case th { background:var(--panel-bg); }
+  body[data-theme="light"] .quiz-case th, body[data-theme="light"] .quiz-case td { color:var(--text-primary); border-color:var(--panel-border); }
+  body[data-theme="light"] .quiz-timer { color:var(--text-secondary); border-color:var(--panel-border); }
+  body[data-theme="light"] .quiz-xp-track { background:#E7DEC6; }
+  body[data-theme="light"] .quiz-login { color:var(--text-primary); }
+  body[data-theme="light"] .quiz-lead { color:var(--text-secondary); }
   .dash-hero { text-align: center; margin-bottom: 28px; }
   .dash-hero .badge { border-radius: 999px; background: #2D2A22; color: #BDB4A5; margin-bottom: 14px; }
   .dash-hero h1 { font-family: 'Cinzel', serif; font-size: 43px; color: #F7F1E5; margin-bottom: 12px; }
@@ -2941,9 +3090,18 @@
 
   /* dashboard / study-deck full-screen sections (were hardcoded #121009) */
   body[data-theme="light"] .dashboard-view,
-  body[data-theme="light"] .study-deck {
+  body[data-theme="light"] .study-deck,
+  body[data-theme="light"] .quiz-view {
     background: radial-gradient(circle at 50% 0%, #B58E2610, transparent 32%), var(--bg);
   }
+  body[data-theme="light"] .quiz-card { background: linear-gradient(180deg, #FFFDF7, #F4EEDF 60%); border-color: var(--panel-border); }
+  body[data-theme="light"] .quiz-qtext { color: var(--text-primary); }
+  body[data-theme="light"] .quiz-opt { background: var(--panel-bg); border-color: var(--panel-border); color: var(--text-primary); }
+  body[data-theme="light"] .quiz-svg { background: var(--panel-bg); border-color: var(--panel-border); color: var(--text-secondary); }
+  body[data-theme="light"] .quiz-explain { color: var(--text-secondary); }
+  body[data-theme="light"] .quiz-btn { color: #0B0A07; }
+  body[data-theme="light"] .quiz-btn.ghost { color: var(--gold); background: transparent; }
+  body[data-theme="light"] .quiz-score-sub, body[data-theme="light"] .quiz-streak { color: var(--text-secondary); }
   body[data-theme="light"] .dash-hero .badge { background: var(--input-bg); color: var(--gold); border: 1px solid var(--input-border); }
 
   /* dashboard / study-deck dark panels */
@@ -3164,6 +3322,7 @@
       <span id="nav-dashboard" onclick="setAppView('dashboard')">Dashboard</span>
       <span id="nav-scenario" class="active" onclick="setAppView('scenario')">Plot</span>
       <span id="nav-study" onclick="setAppView('study')">Study deck</span>
+      <span id="nav-quiz" onclick="setAppView('quiz')">Daily quiz</span>
     </nav>
   </div>
   <!-- Right side: search + theme + export -->
@@ -3216,6 +3375,16 @@
       <p>Collect exam answers, curve classifications and theory notes from scenarios you plot.</p>
     </div>
     <div class="study-grid" id="study-grid"></div>
+  </div>
+</section>
+
+<section class="quiz-view" id="quiz-view">
+  <div class="quiz-inner">
+    <div class="dash-hero">
+      <h1>Daily Economics Quiz</h1>
+      <p>Five fresh questions every day — concepts and graph-reading.<br>Keep your streak alive and test what you've mastered.</p>
+    </div>
+    <div id="quiz-stage"></div>
   </div>
 </section>
 
@@ -3951,14 +4120,18 @@ function setRightTab(tab) {
 
 function setAppView(view) {
   activeAppView = view;
+  if (view !== 'quiz' && typeof quizStopTimer === 'function') quizStopTimer();
   document.getElementById('dashboard-view').classList.toggle('active', view === 'dashboard');
   document.getElementById('study-deck').classList.toggle('active', view === 'study');
+  document.getElementById('quiz-view').classList.toggle('active', view === 'quiz');
   document.querySelector('.app-layout').style.display = view === 'scenario' ? 'flex' : 'none';
   document.getElementById('nav-dashboard').classList.toggle('active', view === 'dashboard');
   document.getElementById('nav-scenario').classList.toggle('active', view === 'scenario');
   document.getElementById('nav-study').classList.toggle('active', view === 'study');
+  document.getElementById('nav-quiz').classList.toggle('active', view === 'quiz');
   if (view === 'dashboard') renderDashboardCards();
   if (view === 'study') renderStudyDeck();
+  if (view === 'quiz') renderQuiz();
   if (view === 'scenario') setTimeout(resizeCanvases, 50);
 }
 
@@ -3993,6 +4166,430 @@ function renderStudyDeck() {
       <button onclick="applyScenario('${s.id}');setAppView('scenario')">Open Scenario</button>
     </article>
   `).join('');
+}
+
+/* ============================= DAILY QUIZ ============================= */
+// Mini SVG graph helper — shared axis frame, pass inner marks.
+function qGph(inner, xl, yl) {
+  xl = xl || 'Q'; yl = yl || 'P';
+  return `<svg viewBox="0 0 260 180" class="quiz-svg" xmlns="http://www.w3.org/2000/svg" role="img">
+    <line x1="42" y1="14" x2="42" y2="152" stroke="#8a8275" stroke-width="2"/>
+    <line x1="42" y1="152" x2="248" y2="152" stroke="#8a8275" stroke-width="2"/>
+    <text x="26" y="16" fill="currentColor" font-size="12" font-family="Montserrat,monospace">${yl}</text>
+    <text x="250" y="156" fill="currentColor" font-size="12" font-family="Montserrat,monospace">${xl}</text>
+    ${inner}</svg>`;
+}
+const QG = {
+  C: '#E8B81C',      // gold curve
+  G: '#8a8275',      // grey / original
+  arrow: (x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#E8B81C" stroke-width="2"/><path d="M${x2},${y2} l-6,-3 l0,6 z" fill="#E8B81C" transform="rotate(${Math.atan2(y2-y1,x2-x1)*180/Math.PI} ${x2} ${y2})"/>`
+};
+const QUIZ_BANK = [
+  // ===== CASE STUDIES & CALCULATIONS =====
+  { case:"A coffee chain raises the price of its flagship latte from $4.00 to $4.60. Weekly sales fall from 10,000 to 9,100 cups.",
+    q:"Using the point method, the price elasticity of demand (PED) is closest to — and what follows for revenue?",
+    o:["0.6 — inelastic, so this price rise raises total revenue","1.7 — elastic, so revenue falls sharply","0.9 — unit elastic, revenue is unchanged","2.5 — elastic, the firm should cut price"], a:0,
+    e:"%ΔQd = −900/10,000 = −9%; %ΔP = +0.60/4.00 = +15%. PED ≈ 9/15 = <b>0.6 (inelastic)</b>. With inelastic demand a price rise <b>increases</b> total revenue." },
+
+  { case:"When Brand A tea raises its price by 8%, the quantity demanded of Brand B tea rises by 20%.",
+    q:"The cross-price elasticity of demand (XED) and the relationship between the goods are:",
+    o:["−2.5 — strong complements","+2.5 — strong substitutes","+0.4 — weak substitutes","−0.4 — weak complements"], a:1,
+    e:"XED = %ΔQd(B) ÷ %ΔP(A) = +20 ÷ +8 = <b>+2.5</b>. A positive XED means the goods are <b>substitutes</b>; the large value means they are close ones." },
+
+  { case:"A furniture retailer finds that a 5% rise in average household income raises demand for its designer sofas by 15%.",
+    q:"What does the income elasticity of demand (YED) reveal, and why is it a risk?",
+    o:["YED = +0.3, a necessity — very stable in downturns","YED = −3, an inferior good — demand rises in recessions","YED = +3, an income-elastic luxury — demand collapses if incomes fall","YED = +1, unit income-elastic — no cyclical risk"], a:2,
+    e:"YED = +15 ÷ +5 = <b>+3</b>. A YED above 1 marks an <b>income-elastic luxury</b>: demand swings strongly with income, so a recession hits sales hard." },
+
+  { case:"A government imposes a $2-per-litre specific tax on petrol. Demand for petrol is highly price-inelastic; supply is relatively elastic.",
+    q:"Who bears the larger share of the tax burden, and why?",
+    o:["Producers — they are legally liable to pay the tax","Consumers — the more inelastic side of the market bears more of it","It is always split 50/50 regardless of elasticity","Nobody — the tax is fully absorbed by lower profits"], a:1,
+    e:"Incidence falls more on the <b>more inelastic</b> side. Drivers cannot easily cut back, so consumers absorb most of the $2 as a higher pump price." },
+
+  { case:"In the short run a competitive firm faces a market price of $6. At its best output, average variable cost (AVC) is $7 and average total cost (ATC) is $10.",
+    q:"What should the firm do in the short run?",
+    o:["Keep producing — some loss is normal in the short run","Raise its price to $10 to cover ATC","Shut down — price is below AVC, so every unit adds to losses","Keep producing — it still covers its fixed costs"], a:2,
+    e:"Short-run shutdown rule: produce only if <b>P ≥ AVC</b>. Here P ($6) &lt; AVC ($7), so operating loses more than the fixed costs alone — <b>shut down</b>." },
+
+  { case:"<table><tr><th>Output (Q)</th><th>1</th><th>2</th><th>3</th><th>4</th></tr><tr><td>Marginal cost ($)</td><td>8</td><td>12</td><td>16</td><td>20</td></tr></table>The firm is a price-taker selling at $12 per unit.",
+    q:"What is the profit-maximising level of output?",
+    o:["4 units — produce as much as possible","2 units — the last unit where MC = price","1 unit — where MC is at its lowest","3 units — where MC first exceeds price"], a:1,
+    e:"A competitive firm maximises profit where <b>P = MC</b>. The 2nd unit's MC ($12) equals the $12 price; the 3rd (MC $16) would cost more than it earns." },
+
+  { case:"A monopolist faces a downward-sloping demand curve. At its current output, marginal revenue (MR) = $8 and marginal cost (MC) = $5.",
+    q:"To maximise profit, the firm should:",
+    o:["Increase output — MR still exceeds MC","Decrease output — it is producing too much","Keep output unchanged — this is already optimal","Cut price until MR = AR"], a:0,
+    e:"Profit is maximised where <b>MR = MC</b>. Since MR ($8) &gt; MC ($5), each extra unit adds more to revenue than to cost — <b>expand output</b>." },
+
+  { case:"A chemical plant discharges waste into a river. Its private marginal cost ignores a $40-per-unit clean-up cost borne by downstream farmers.",
+    q:"Compared with the social optimum, the free market will:",
+    o:["Underproduce — this is a positive externality","Produce the efficient quantity regardless","Overproduce — social marginal cost exceeds private marginal cost","Shut down because of the external cost"], a:2,
+    e:"A negative production externality means <b>MSC &gt; MPC</b>. The firm ignores the external cost and <b>overproduces</b>; a $40 Pigouvian tax internalises it." },
+
+  { case:"An airline sells identical seats on one flight for $600 to business travellers and $150 to holidaymakers.",
+    q:"For this third-degree price discrimination to succeed, the airline needs market power AND:",
+    o:["Perfectly elastic demand in both markets","To charge the same price at peak times","Separable markets with different PEDs and no resale between them","To make a loss in the cheaper market"], a:2,
+    e:"Price discrimination requires market power, <b>separable groups with different elasticities</b>, and <b>no resale</b>. Business demand is inelastic → the higher fare." },
+
+  { case:"A government sets a minimum wage 20% above the equilibrium wage in a competitive labour market.",
+    q:"The most likely immediate effect is:",
+    o:["A surplus of labour — unemployment, as quantity supplied exceeds quantity demanded","A shortage of workers","No effect, because firms must comply","A rise in labour demand"], a:0,
+    e:"A wage floor above equilibrium makes quantity of labour supplied exceed quantity demanded — a <b>labour surplus = unemployment</b>, larger when labour demand is elastic." },
+
+  { case:"A consumer spends all income on goods X and Y. Currently MUx = 20, Px = $4, MUy = 15, Py = $5.",
+    q:"To maximise utility, the consumer should:",
+    o:["Keep the bundle — it is already optimal","Buy more X and less Y","Buy more Y and less X","Spend everything on Y"], a:1,
+    e:"Optimum needs MUx/Px = MUy/Py. Here 20/4 = 5 &gt; 15/5 = 3, so X gives more utility per dollar — <b>shift spending toward X</b> until the ratios equalise." },
+
+  { case:"A city introduces rent control well below the equilibrium rent on apartments.",
+    q:"Besides a housing shortage, a key efficiency consequence is:",
+    o:["A rise in total welfare","Deadweight loss — mutually beneficial rentals no longer happen","A rightward shift of housing supply","The elimination of all producer costs"], a:1,
+    e:"A binding ceiling blocks trades where willingness-to-pay exceeds cost, creating <b>deadweight loss</b>, plus shortages, queues and falling quality over time." },
+
+  { case:"A firm is operating on the lower portion of a straight-line (linear) demand curve — a low price and a high quantity.",
+    q:"Demand in this region is, and to raise total revenue the firm should:",
+    o:["Elastic — so it should cut price","Unit elastic — revenue is already maximised","Inelastic — so it should raise price","Perfectly elastic — so it should hold price"], a:2,
+    e:"The <b>lower half of a linear demand curve is inelastic</b> (PED &lt; 1). Revenue rises by <b>raising price</b> toward the midpoint, where PED = 1 and revenue peaks." },
+
+  { case:"The government grants solar-panel producers a $5-per-unit subsidy.",
+    q:"The new market equilibrium will feature:",
+    o:["A higher price for buyers and a lower quantity","A lower price for buyers and a higher quantity traded","No change in quantity","A leftward shift of demand"], a:1,
+    e:"A producer subsidy shifts supply <b>right</b> (down by $5): equilibrium <b>quantity rises</b> and the <b>price buyers pay falls</b>, with the gain split by relative elasticities." },
+
+  { case:"A perfectly competitive firm is in long-run equilibrium, producing where P = MC.",
+    q:"At this point the firm is also:",
+    o:["Earning supernormal profit","Making a loss and about to exit","Producing below AVC","Earning only normal profit, with P = minimum ATC"], a:3,
+    e:"Long-run competitive equilibrium drives price to <b>minimum ATC</b>, so firms earn only <b>normal profit</b>; free entry and exit competes away any supernormal profit." },
+
+  // ===== GRAPH-READING (applied) =====
+  { q:"This diagram shows a market with a negative production externality. How does the socially efficient output (Q*) compare with the free-market output (Qm)?",
+    g: qGph(`<path d="M55,42 L232,150" stroke="${QG.G}" stroke-width="2.6" fill="none"/>
+             <path d="M60,150 L232,46" stroke="${QG.G}" stroke-width="2.6" fill="none"/>
+             <path d="M60,124 L206,30" stroke="${QG.C}" stroke-width="3" stroke-dasharray="6 4" fill="none"/>
+             <text x="208" y="150" fill="${QG.G}" font-size="11" font-family="Montserrat,monospace">D</text>
+             <text x="210" y="52" fill="${QG.G}" font-size="10" font-family="Montserrat,monospace">MPC</text>
+             <text x="150" y="32" fill="${QG.C}" font-size="10" font-family="Montserrat,monospace">MSC</text>`),
+    o:["Q* is less than Qm — the market overproduces","Q* is greater than Qm — the market underproduces","Q* equals Qm — there is no inefficiency","Q* is zero"], a:0,
+    e:"MSC lies <b>above</b> MPC by the external cost. The social optimum (D = MSC) is to the <b>left</b> of the market outcome (D = MPC), so the market <b>overproduces</b>." },
+
+  { q:"The gold dashed line is a government-imposed price floor. What does this market experience?",
+    g: qGph(`<path d="M55,34 L232,140" stroke="${QG.G}" stroke-width="2.6" fill="none"/>
+             <path d="M55,140 L232,34" stroke="${QG.G}" stroke-width="2.6" fill="none"/>
+             <line x1="42" y1="66" x2="232" y2="66" stroke="${QG.C}" stroke-width="2.6" stroke-dasharray="6 4"/>
+             <text x="200" y="138" fill="${QG.G}" font-size="11" font-family="Montserrat,monospace">D</text>
+             <text x="200" y="40" fill="${QG.G}" font-size="11" font-family="Montserrat,monospace">S</text>
+             <text x="118" y="61" fill="${QG.C}" font-size="10" font-family="Montserrat,monospace">Floor</text>`),
+    o:["A shortage (Qd &gt; Qs)","A surplus (Qs &gt; Qd)","Equilibrium","Lower output and higher demand"], a:1,
+    e:"A floor set <b>above</b> equilibrium makes quantity supplied exceed quantity demanded — a persistent <b>surplus</b> (e.g. agricultural support, minimum wage)." },
+
+  { q:"The two upward-sloping lines are supply before and after a specific tax. What does the vertical gap between them represent?",
+    g: qGph(`<path d="M55,40 L232,150" stroke="${QG.G}" stroke-width="2.6" fill="none"/>
+             <path d="M58,150 L230,46" stroke="${QG.G}" stroke-width="2.6" fill="none"/>
+             <path d="M58,120 L200,22" stroke="${QG.C}" stroke-width="3" fill="none"/>
+             <text x="208" y="150" fill="${QG.G}" font-size="11" font-family="Montserrat,monospace">D</text>
+             <text x="214" y="52" fill="${QG.G}" font-size="11" font-family="Montserrat,monospace">S</text>
+             <text x="150" y="26" fill="${QG.C}" font-size="10" font-family="Montserrat,monospace">S+tax</text>`),
+    o:["The per-unit tax","Consumer surplus","A subsidy to producers","Total producer profit"], a:0,
+    e:"A specific tax shifts supply <b>vertically upward by the tax amount</b>. The gap between S and S+tax is the <b>per-unit tax</b>; its incidence is split by elasticities." },
+
+  { q:"A monopolist's curves are shown. Profit-maximising output and price are found:",
+    g: qGph(`<path d="M50,36 L222,150" stroke="${QG.G}" stroke-width="2.6" fill="none"/>
+             <path d="M50,52 L150,150" stroke="${QG.G}" stroke-width="2.2" stroke-dasharray="5 4" fill="none"/>
+             <path d="M58,150 L210,40" stroke="${QG.C}" stroke-width="3" fill="none"/>
+             <text x="196" y="148" fill="${QG.G}" font-size="10" font-family="Montserrat,monospace">AR=D</text>
+             <text x="120" y="150" fill="${QG.G}" font-size="10" font-family="Montserrat,monospace">MR</text>
+             <text x="198" y="46" fill="${QG.C}" font-size="11" font-family="Montserrat,monospace">MC</text>`),
+    o:["Where MR = MC for output, then price is read up to the demand (AR) curve","Where MC crosses AR (demand)","Where MR = 0","At the maximum possible output"], a:0,
+    e:"The firm sets output where <b>MR = MC</b>, then charges the highest price buyers will pay for that output — read <b>up to the AR/demand curve</b>. Price exceeds MC." },
+
+  { q:"Demand here is perfectly inelastic. A new tax or a fall in supply will therefore:",
+    g: qGph(`<line x1="142" y1="16" x2="142" y2="152" stroke="${QG.C}" stroke-width="3.2"/>
+             <text x="148" y="30" fill="${QG.C}" font-size="11" font-family="Montserrat,monospace">D</text>`),
+    o:["Raise price with no change in quantity — consumers bear the whole burden","Leave price unchanged","Cut quantity to zero","Be absorbed entirely by producers"], a:0,
+    e:"With <b>perfectly inelastic</b> demand (PED = 0) quantity is fixed, so any supply fall or tax <b>falls entirely on price</b> — the consumer bears 100% of the burden." }
+];
+
+const QUIZ_KEY = 'curveiq_quiz_v1';
+const QUIZ_TIME = 45;          // seconds per question
+const XP_PER_Q = 10;           // base XP for a correct answer
+const XP_PER_LEVEL = 200;
+const QUIZ_STEP = 0.2;         // how far each answer moves the market (5 correct = equilibrium)
+let quizState = null;
+
+function quizTodayStr(d){ d=d||new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function quizYesterdayStr(){ const d=new Date(); d.setDate(d.getDate()-1); return quizTodayStr(d); }
+function quizLoad(){ try{ return JSON.parse(localStorage.getItem(QUIZ_KEY))||{}; }catch(e){ return {}; } }
+function quizSave(s){ try{ localStorage.setItem(QUIZ_KEY, JSON.stringify(s)); }catch(e){} }
+function quizSeedInt(str){ let h=2166136261; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+function quizRng(seed){ let a=seed; return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function quizPick(seedStr){ const rng=quizRng(quizSeedInt(seedStr)); const idx=QUIZ_BANK.map((_,i)=>i); for(let i=idx.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); [idx[i],idx[j]]=[idx[j],idx[i]]; } return idx.slice(0,5).map(i=>QUIZ_BANK[i]); }
+
+// ---- XP / levels ----
+function quizLevelInfo(xp){ xp=xp||0; const level=Math.floor(xp/XP_PER_LEVEL)+1; const into=xp%XP_PER_LEVEL; return { level, into, need:XP_PER_LEVEL, pct:(into/XP_PER_LEVEL)*100 }; }
+function quizAddXP(n){ const s=quizLoad(); const before=quizLevelInfo(s.xp).level; s.xp=(s.xp||0)+n; const after=quizLevelInfo(s.xp).level; quizSave(s); return { total:s.xp, leveledTo: after>before?after:null }; }
+
+// ---- daily login bonus ----
+function quizProcessLogin(){
+  const s=quizLoad(); const today=quizTodayStr();
+  if(s.lastLogin===today) return { claimed:false, loginStreak:s.loginStreak||1, reward:0 };
+  s.loginStreak = (s.lastLogin===quizYesterdayStr()) ? (s.loginStreak||0)+1 : 1;
+  const reward = 20 + 10*Math.min(s.loginStreak,7);
+  s.lastLogin = today; s.xp = (s.xp||0)+reward;
+  quizSave(s);
+  return { claimed:true, loginStreak:s.loginStreak, reward };
+}
+
+// ---- confetti burst ----
+function quizConfetti(host, count){
+  if(!host) return;
+  const colors=['#E8B81C','#C9A84C','#9A7A10'];
+  const layer=document.createElement('div'); layer.className='quiz-confetti';
+  const num=Math.min(16, Math.round((count||18)*0.55));
+  for(let i=0;i<num;i++){
+    const p=document.createElement('i');
+    const x=Math.random()*100, dx=(Math.random()*2-1)*140, rot=Math.random()*540, dur=0.9+Math.random()*0.8, delay=Math.random()*0.18;
+    p.style.cssText=`left:${x}%;top:6px;background:${colors[i%colors.length]};--dx:${dx}px;--rot:${rot}deg;animation-duration:${dur}s;animation-delay:${delay}s;`;
+    layer.appendChild(p);
+  }
+  host.appendChild(layer);
+  setTimeout(()=>layer.remove(), 2000);
+}
+
+/* ===== LIVE EQUILIBRIUM GRAPH (price-ceiling style) =====
+   d = distance from equilibrium, 1 = large shortage, 0 = market cleared.
+   D: (60,45)->(284,225)  S: (60,225)->(284,45)  cross at E(172,135). */
+function quizClampD(d){ return Math.max(0, Math.min(1, d)); }
+function quizPy(d){ return 135 + quizClampD(d)*(225-135); }          // price line y (down = lower price)
+function quizQdx(py){ return 60 + (py-45)/180*224; }                  // quantity demanded (on D)
+function quizQsx(py){ return 60 + (225-py)/180*224; }                 // quantity supplied (on S)
+function quizGraphState(d){
+  const py=quizPy(d), qd=quizQdx(py), qs=quizQsx(py), cleared=d<=0.001;
+  let label, cls;
+  if(cleared){ label='✓ Market cleared — equilibrium reached!'; cls='ok'; }
+  else if(d<=0.34){ label='Almost there — small shortage'; cls='warn'; }
+  else if(d<=0.7){ label='Shortage shrinking — keep going'; cls='warn'; }
+  else { label='Large shortage — price far below equilibrium'; cls='bad'; }
+  return { py, qd, qs, cleared, label, cls };
+}
+function quizGraphSVG(d){
+  const g=quizGraphState(d);
+  return `<svg viewBox="0 0 320 272" class="quiz-live-svg" id="quiz-live-svg" xmlns="http://www.w3.org/2000/svg" aria-label="Live supply and demand">
+    <line x1="44" y1="18" x2="44" y2="250" stroke="#8a8275" stroke-width="2"/>
+    <line x1="44" y1="250" x2="302" y2="250" stroke="#8a8275" stroke-width="2"/>
+    <text x="24" y="20" fill="#B8B0A2" font-size="12" font-family="Montserrat,monospace">P</text>
+    <text x="304" y="254" fill="#B8B0A2" font-size="12" font-family="Montserrat,monospace">Q</text>
+    <line x1="60" y1="45" x2="284" y2="225" stroke="#8a8275" stroke-width="2.4"/>
+    <line x1="60" y1="225" x2="284" y2="45" stroke="#8a8275" stroke-width="2.4"/>
+    <text x="270" y="236" fill="#8a8275" font-size="11" font-family="Montserrat,monospace">D</text>
+    <text x="270" y="40" fill="#8a8275" font-size="11" font-family="Montserrat,monospace">S</text>
+    <line x1="44" y1="135" x2="172" y2="135" stroke="#E8B81C" stroke-width="1" stroke-dasharray="3 3" opacity=".45"/>
+    <line x1="172" y1="135" x2="172" y2="250" stroke="#E8B81C" stroke-width="1" stroke-dasharray="3 3" opacity=".45"/>
+    <circle cx="172" cy="135" r="4" fill="none" stroke="#E8B81C" stroke-width="1.5" opacity=".7"/>
+    <text x="176" y="130" fill="#E8B81C" font-size="10" font-family="Montserrat,monospace" opacity=".85">E (P*)</text>
+    <rect id="ql-band" x="${g.qs}" y="${g.py-5}" width="${Math.max(0,g.qd-g.qs)}" height="10" fill="#E06A5A" opacity="${g.cleared?0:0.3}" rx="2"/>
+    <line id="ql-price" x1="44" y1="${g.py}" x2="${g.qd}" y2="${g.py}" stroke="#E8B81C" stroke-width="2.6" stroke-dasharray="6 4"/>
+    <circle id="ql-qs" cx="${g.qs}" cy="${g.py}" r="4.5" fill="#EAC23E"/>
+    <circle id="ql-qd" cx="${g.qd}" cy="${g.py}" r="4.5" fill="#E8B81C"/>
+    <circle id="ql-eq" cx="172" cy="135" r="6" fill="#E8B81C" opacity="0"/>
+  </svg>
+  <div class="quiz-live-status ${g.cls}" id="quiz-live-status">${g.label}</div>
+  <div class="quiz-live-hint">Correct answers push the price up toward <b>equilibrium</b>; wrong answers widen the shortage.</div>`;
+}
+function quizPaintGraph(d){
+  const g=quizGraphState(d);
+  const set=(id,a)=>{ const el=document.getElementById(id); if(el){ for(const k in a) el.setAttribute(k,a[k]); } };
+  set('ql-price',{y1:g.py,y2:g.py,x2:g.qd});
+  set('ql-band',{x:g.qs,y:g.py-5,width:Math.max(0,g.qd-g.qs),opacity:g.cleared?0:0.3});
+  set('ql-qd',{cx:g.qd,cy:g.py});
+  set('ql-qs',{cx:g.qs,cy:g.py});
+  const s=document.getElementById('quiz-live-status'); if(s){ s.textContent=g.label; s.className='quiz-live-status '+g.cls; }
+}
+function quizAnimateGraph(fromD, toD, worse){
+  const svg=document.getElementById('quiz-live-svg');
+  if(worse && svg){ svg.classList.remove('shake'); void svg.offsetWidth; svg.classList.add('shake'); }
+  if(!svg){ quizPaintGraph(toD); return; }
+  const t0=performance.now(), dur=650, ease=t=>1-Math.pow(1-t,3);
+  (function frame(now){
+    const p=Math.min(1,(now-t0)/dur), d=fromD+(toD-fromD)*ease(p);
+    quizPaintGraph(d);
+    if(p<1) requestAnimationFrame(frame);
+    else { quizPaintGraph(toD); if(toD<=0.001){ const eq=document.getElementById('ql-eq'); if(eq){ eq.classList.remove('eqburst'); void eq.offsetWidth; eq.classList.add('eqburst'); } } }
+  })(performance.now());
+}
+
+// ---- intro / daily-login screen ----
+function renderQuiz(){
+  quizStopTimer();
+  const stage=document.getElementById('quiz-stage'); if(!stage) return;
+  const login=quizProcessLogin();
+  const s=quizLoad(); const today=quizTodayStr();
+  const doneToday=s.lastDate===today;
+  const streak=s.streak||0; const lv=quizLevelInfo(s.xp);
+  stage.innerHTML=`
+    <div class="quiz-card" style="max-width:720px;margin:0 auto">
+      <div class="quiz-xpbar-wrap">
+        <div class="quiz-xp-row"><span class="quiz-lvl">LV ${lv.level}</span><span class="quiz-xp-num">${s.xp||0} XP</span></div>
+        <div class="quiz-xp-track"><div class="quiz-xp-fill" style="width:${lv.pct}%"></div></div>
+        <div class="quiz-xp-sub">${lv.need-lv.into} XP to Level ${lv.level+1}</div>
+      </div>
+      ${login.claimed?`<div class="quiz-login" id="quiz-login">
+        <div><b>Daily bonus</b> &nbsp;·&nbsp; Day ${login.loginStreak} &nbsp;·&nbsp; <span style="color:var(--gold)">+${login.reward} XP</span><br>
+        <span class="quiz-login-sub">Return tomorrow to grow your login streak.</span></div></div>`:''}
+      <div class="quiz-meta">
+        <span class="quiz-pill">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</span>
+        <span class="quiz-streak">Quiz streak <b>${streak}</b> &nbsp;·&nbsp; Login <b>${login.loginStreak}</b></span>
+      </div>
+      ${doneToday
+        ? `<div class="quiz-qtext">Today's quiz is done — you scored ${s.todayScore}/5. ✅</div>
+           <p class="quiz-lead">Come back tomorrow for 5 new questions. Extra practice still earns XP.</p>
+           <div class="quiz-actions"><button class="quiz-btn ghost" onclick="quizStart(true)">Practice 5 random</button></div>`
+        : `<div class="quiz-qtext">5 tough questions — case studies &amp; graph analysis.</div>
+           <p class="quiz-lead">A live market sits beside each question: get it right to push the price toward <b>equilibrium</b>, wrong and the shortage grows. Clear the market in 5.</p>
+           <div class="quiz-actions">
+             <button class="quiz-btn ghost" onclick="quizStart(true)">Practice</button>
+             <button class="quiz-btn" onclick="quizStart(false)">Start today's quiz</button>
+           </div>`}
+    </div>`;
+  if(login.claimed){ const el=document.getElementById('quiz-login'); if(el) setTimeout(()=>el.classList.add('show'),40); quizConfetti(stage.querySelector('.quiz-card'), 20); }
+}
+
+function quizStart(practice){
+  const questions = practice ? quizPick('practice-'+Date.now()+'-'+Math.random()) : quizPick('curveiq-'+quizTodayStr());
+  quizState={ questions, i:0, answers:[], score:0, practice:!!practice, combo:0, xpEarned:0, timerId:null, d:1.0 };
+  quizRenderQuestion();
+}
+
+function quizRenderQuestion(){
+  quizStopTimer();
+  const stage=document.getElementById('quiz-stage'); const st=quizState; if(!stage||!st) return;
+  const q=st.questions[st.i]; const n=st.questions.length; const keys=['A','B','C','D','E'];
+  stage.innerHTML=`
+    <div class="quiz-card">
+      <div class="quiz-meta">
+        <span class="quiz-pill">${st.practice?'Practice':'Daily'} · Q${st.i+1} of ${n}${st.combo>1?` · Combo ×${st.combo}`:''}</span>
+        <span class="quiz-timer" id="quiz-timer">${QUIZ_TIME}s</span>
+      </div>
+      <div class="quiz-progress-track"><div class="quiz-progress-fill" style="width:${(st.i/n)*100}%"></div></div>
+      <div class="quiz-live-wrap">
+        <div class="quiz-graph-panel">${quizGraphSVG(st.d)}</div>
+        <div class="quiz-q-panel">
+          ${q.case?`<div class="quiz-case">${q.case}</div>`:''}
+          <div class="quiz-qtext">${q.q}</div>
+          ${q.g?q.g:''}
+          <div class="quiz-options" id="quiz-options">
+            ${q.o.map((opt,ix)=>`<button class="quiz-opt" onclick="quizAnswer(${ix})"><span class="quiz-opt-key">${keys[ix]}</span><span>${opt}</span></button>`).join('')}
+          </div>
+          <div class="quiz-explain" id="quiz-explain"></div>
+          <div class="quiz-actions" id="quiz-actions"></div>
+        </div>
+      </div>
+    </div>`;
+  quizStartTimer();
+}
+
+function quizStopTimer(){ if(quizState&&quizState.timerId){ clearInterval(quizState.timerId); quizState.timerId=null; } }
+function quizStartTimer(){
+  const st=quizState; if(!st) return;
+  st.timeLeft=QUIZ_TIME;
+  const el=document.getElementById('quiz-timer');
+  const paint=()=>{ if(el){ el.textContent=st.timeLeft+'s'; el.classList.toggle('low', st.timeLeft<=10); } };
+  paint();
+  st.timerId=setInterval(()=>{ st.timeLeft--; paint(); if(st.timeLeft<=0){ quizStopTimer(); quizTimeout(); } },1000);
+}
+
+function quizShowNext(){
+  const st=quizState; const last=st.i===st.questions.length-1;
+  document.getElementById('quiz-actions').innerHTML=`<button class="quiz-btn" onclick="quizNext()">${last?'See results':'Next question'}</button>`;
+}
+
+function quizTimeout(){
+  const st=quizState; if(!st) return; const q=st.questions[st.i];
+  document.querySelectorAll('#quiz-options .quiz-opt').forEach((b,bi)=>{ b.disabled=true; if(bi===q.a) b.classList.add('correct'); });
+  st.combo=0; st.answers.push({ q:q.q, chosen:-1, correct:false });
+  const oldD=st.d; st.d=quizClampD(st.d+QUIZ_STEP); quizAnimateGraph(oldD, st.d, true);
+  const exp=document.getElementById('quiz-explain');
+  exp.innerHTML=`<div class="quiz-explain-txt"><b>Time's up — shortage worsens.</b> ${q.e}</div>`; exp.classList.add('show');
+  quizShowNext();
+}
+
+function quizAnswer(ix){
+  const st=quizState; if(!st) return; quizStopTimer();
+  const q=st.questions[st.i];
+  const opts=document.querySelectorAll('#quiz-options .quiz-opt');
+  opts.forEach((b,bi)=>{ b.disabled=true; if(bi===q.a) b.classList.add('correct'); if(bi===ix&&ix!==q.a) b.classList.add('wrong'); });
+  const correct = ix===q.a;
+  const exp=document.getElementById('quiz-explain');
+  const oldD=st.d;
+  if(correct){
+    st.score++; st.combo=(st.combo||0)+1;
+    const speedBonus=Math.round((st.timeLeft/QUIZ_TIME)*10);
+    const comboBonus=(st.combo>=2)?(st.combo-1)*5:0;
+    const gain=XP_PER_Q+speedBonus+comboBonus;
+    st.xpEarned+=gain;
+    if(opts[q.a]) opts[q.a].classList.add('pop');
+    st.d=quizClampD(st.d-QUIZ_STEP); quizAnimateGraph(oldD, st.d, false);
+    quizConfetti(document.querySelector('.quiz-card'), 28);
+    exp.innerHTML=`<div class="quiz-xp-line">+${gain} XP ${speedBonus>=7?'<span class="quiz-tag speed">Fast</span>':''} ${st.combo>1?`<span class="quiz-tag combo">Combo ×${st.combo}</span>`:''}</div><div class="quiz-explain-txt"><b>Correct.</b> ${q.e}</div>`;
+  } else {
+    st.combo=0;
+    st.d=quizClampD(st.d+QUIZ_STEP); quizAnimateGraph(oldD, st.d, true);
+    exp.innerHTML=`<div class="quiz-explain-txt"><b>Not quite — shortage worsens.</b> ${q.e}</div>`;
+  }
+  exp.classList.add('show');
+  st.answers.push({ q:q.q, chosen:ix, correct });
+  quizShowNext();
+}
+
+function quizNext(){
+  const st=quizState; if(!st) return; quizStopTimer();
+  if(st.i<st.questions.length-1){ st.i++; quizRenderQuestion(); }
+  else quizFinish();
+}
+
+function quizFinish(){
+  quizStopTimer(); const st=quizState; if(!st) return;
+  const stage=document.getElementById('quiz-stage'); const score=st.score, n=st.questions.length;
+  const cleared = st.d<=0.001;
+  const completion = (score===n) ? 30 : 0;
+  const totalXP = st.xpEarned + completion;
+  const res=quizAddXP(totalXP);
+  let streakLine='';
+  if(!st.practice){
+    const s=quizLoad(); const today=quizTodayStr();
+    if(s.lastDate!==today){
+      s.streak=(s.lastDate===quizYesterdayStr())?(s.streak||0)+1:1;
+      s.lastDate=today; s.todayScore=score; s.best=score; quizSave(s);
+      streakLine=`Daily quiz streak now <b>${s.streak}</b> — come back tomorrow.`;
+    } else streakLine=`You already logged today (${s.todayScore}/5) — streak unchanged.`;
+  } else streakLine=`Practice run — your daily streak is untouched.`;
+  const lv=quizLevelInfo(res.total);
+  const msg= cleared?'Market cleared — equilibrium restored.':score>=4?'Strong work.':score>=3?'Solid — keep going.':'Keep practising.';
+  const keys=['A','B','C','D','E'];
+  const review=st.answers.map((a,ai)=>{ const q=st.questions[ai];
+    return `<div class="quiz-review-row"><span class="ic ${a.correct?'ok':'no'}">${a.correct?'✓':'✕'}</span>
+      <span><b style="color:#E4D8BD">Q${ai+1}.</b> ${q.q.replace(/<[^>]+>/g,'')}<br>
+      <span style="color:#8a8275">Answer: ${keys[q.a]}) ${q.o[q.a]}</span></span></div>`; }).join('');
+  stage.innerHTML=`
+    <div class="quiz-card" style="max-width:720px;margin:0 auto">
+      <div class="quiz-score-ring">${score}/${n}</div>
+      <div class="quiz-score-sub">${msg}${cleared?'':' · '+(cleared?'':'market still in shortage')}</div>
+      <div class="quiz-finalgraph">${quizGraphSVG(st.d)}</div>
+      <div class="quiz-xp-earned">+${totalXP} XP${completion?` <span class="quiz-xp-note">(incl. +${completion} perfect bonus)</span>`:''}</div>
+      ${res.leveledTo?`<div class="quiz-levelup" id="quiz-levelup">Level up — you reached Level ${res.leveledTo}</div>`:''}
+      <div class="quiz-xpbar-wrap" style="margin:16px 0 6px">
+        <div class="quiz-xp-row"><span class="quiz-lvl">LV ${lv.level}</span><span class="quiz-xp-num">${res.total} XP</span></div>
+        <div class="quiz-xp-track"><div class="quiz-xp-fill" style="width:${lv.pct}%"></div></div>
+      </div>
+      <div class="quiz-score-sub" style="margin-top:6px">${streakLine}</div>
+      <div style="margin:18px 0 4px">${review}</div>
+      <div class="quiz-actions">
+        <button class="quiz-btn ghost" onclick="renderQuiz()">Back</button>
+        <button class="quiz-btn" onclick="quizStart(true)">Practice 5 more</button>
+      </div>
+    </div>`;
+  quizConfetti(document.querySelector('.quiz-card'), cleared?48:18);
+  if(cleared){ const eq=document.getElementById('ql-eq'); if(eq){ eq.classList.add('eqburst'); } }
+  if(res.leveledTo){ const el=document.getElementById('quiz-levelup'); if(el) setTimeout(()=>el.classList.add('show'),60); }
 }
 
 function resetModel() {
