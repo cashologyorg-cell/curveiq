@@ -2345,6 +2345,40 @@
     background:transparent; border:1px solid var(--gold); border-radius:2px; padding:11px; margin:4px 0 2px; opacity:0; transform:translateY(-4px); transition:opacity .45s, transform .45s; }
   .quiz-levelup.show { opacity:1; transform:none; }
 
+  /* ===== motion polish ===== */
+  @keyframes qcardin { from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;} }
+  .quiz-card { animation:qcardin .42s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes qoptin { from{opacity:0; transform:translateX(10px);} to{opacity:1; transform:none;} }
+  .quiz-options .quiz-opt { animation:qoptin .32s ease both; }
+  .quiz-options .quiz-opt:nth-child(1){ animation-delay:.04s; }
+  .quiz-options .quiz-opt:nth-child(2){ animation-delay:.09s; }
+  .quiz-options .quiz-opt:nth-child(3){ animation-delay:.14s; }
+  .quiz-options .quiz-opt:nth-child(4){ animation-delay:.19s; }
+  .quiz-options .quiz-opt:nth-child(5){ animation-delay:.24s; }
+  .quiz-qtext { animation:qcardin .36s ease both; }
+  .quiz-explain.show { animation:qcardin .3s ease; }
+
+  /* depleting timer bar */
+  .quiz-timerbar { height:3px; background:#241f16; margin:-12px 0 18px; overflow:hidden; }
+  .quiz-timerbar-fill { height:100%; width:100%; transform-origin:left center; background:var(--gold);
+    animation-name:qtimerbar; animation-timing-function:linear; animation-fill-mode:forwards; }
+  @keyframes qtimerbar { 0%{transform:scaleX(1); background:#E8B81C;} 72%{background:#E8B81C;} 88%{background:#EAC23E;} 100%{transform:scaleX(0); background:#E06A5A;} }
+
+  /* right / wrong card flash */
+  .quiz-card.flash-ok { animation:qflashok .9s ease; }
+  @keyframes qflashok { 0%{box-shadow:0 0 0 0 #E8B81C00;} 28%{box-shadow:0 0 0 2px #E8B81C55, 0 0 30px #E8B81C2e;} 100%{box-shadow:0 0 0 0 #E8B81C00;} }
+  .quiz-card.flash-no { animation:qflashno .55s ease; }
+  @keyframes qflashno { 0%{box-shadow:0 0 0 0 #E06A5A00; transform:translateX(0);} 15%{transform:translateX(-5px);} 30%{box-shadow:0 0 0 2px #E06A5A55, 0 0 26px #E06A5A2e; transform:translateX(5px);} 50%{transform:translateX(-3px);} 70%{transform:translateX(3px);} 100%{box-shadow:0 0 0 0 #E06A5A00; transform:translateX(0);} }
+
+  /* equilibrium target idle pulse */
+  .eq-target { transform-box:fill-box; transform-origin:center; animation:eqtarget 2.2s ease-in-out infinite; }
+  @keyframes eqtarget { 0%,100%{opacity:.4;} 50%{opacity:.95;} }
+
+  @media (prefers-reduced-motion: reduce){
+    .quiz-card, .quiz-opt, .quiz-qtext, .quiz-explain.show, .eq-target, .quiz-timerbar-fill { animation:none !important; }
+    .quiz-timerbar-fill { transform:scaleX(1); }
+  }
+
   /* live equilibrium graph layout */
   .quiz-live-wrap { display:flex; gap:22px; align-items:flex-start; }
   .quiz-graph-panel { flex:0 0 300px; position:sticky; top:0; }
@@ -4261,6 +4295,47 @@ const QUIZ_BANK = [
     o:["Earning supernormal profit","Making a loss and about to exit","Producing below AVC","Earning only normal profit, with P = minimum ATC"], a:3,
     e:"Long-run competitive equilibrium drives price to <b>minimum ATC</b>, so firms earn only <b>normal profit</b>; free entry and exit competes away any supernormal profit." },
 
+  // ===== COUNTRY CASE STUDIES — applying the models =====
+  { case:"UNITED STATES — The federal government launches a $200bn infrastructure programme. Economists estimate the US marginal propensity to consume (MPC) at 0.75.",
+    q:"Using the simple multiplier, the eventual rise in national income (ceteris paribus) is about:",
+    o:["$200bn — spending only raises income one-for-one","$800bn — the multiplier is 1 ÷ (1 − 0.75) = 4","$266bn — the multiplier is 1 ÷ 0.75","$150bn — some spending leaks to imports first"], a:1,
+    e:"k = 1 ÷ (1 − MPC) = 1 ÷ 0.25 = <b>4</b>. The initial $200bn is re-spent round after round, so income rises by ≈ <b>$800bn</b>. A higher MPC would multiply it further." },
+
+  { case:"UNITED STATES — To fight 2022–23 inflation, the Federal Reserve raises its policy rate from near zero to over 5%, deliberately cooling demand.",
+    q:"On an AD–AS diagram, the intended effect is:",
+    o:["AD shifts left — lower price level pressure and slower real output","AS shifts left — stagflation","AD shifts right — faster growth","The price level rises as output expands"], a:0,
+    e:"Dearer borrowing cuts consumption and investment, shifting <b>AD left</b>. The price level and real output both ease — the classic cost of disinflation is slower growth." },
+
+  { case:"TANZANIA — Gold and cashews are among Tanzania's top exports, while machinery and fuel are mostly imported. A sharp fall in the world gold price cuts export earnings.",
+    q:"The most likely effect on the external position is:",
+    o:["A current-account surplus and an appreciating shilling","A wider current-account deficit and downward pressure on the shilling","No effect — commodity prices don't touch the balance of payments","A rise in the shilling because imports fall automatically"], a:1,
+    e:"Lower export revenue reduces demand for the shilling in the forex market while the import bill persists, <b>widening the current-account deficit</b> and <b>depreciating</b> the currency." },
+
+  { case:"TANZANIA — The shilling depreciates 15% against the dollar. Demand for Tanzania's exports is relatively price-elastic, while demand for imported fuel is price-inelastic.",
+    q:"Under the Marshall–Lerner condition, the trade balance will probably:",
+    o:["Worsen permanently — a weaker currency always hurts","Improve, because the export and import elasticities sum to more than 1","Stay exactly the same","Improve only if exports are inelastic"], a:1,
+    e:"Marshall–Lerner: a depreciation improves the trade balance if the sum of export and import demand elasticities &gt; 1. Elastic exports plus some import response clears that bar, so the balance <b>improves</b> (after any J-curve lag)." },
+
+  { case:"TURKEY — Against orthodox advice, Turkey cuts interest rates during 2021–22 despite very high inflation. The lira loses more than half its value against the dollar.",
+    q:"In the foreign-exchange market, the lira's slide is best explained by:",
+    o:["Higher demand for lira from foreign investors","Capital outflows: supply of lira rises and demand falls, so the rate drops","A deliberate appreciation to curb imports","A price floor on the exchange rate"], a:1,
+    e:"Lower real returns drive capital out: the <b>supply of lira rises and demand falls</b>, pushing the exchange rate down. A weaker lira then feeds imported inflation — a vicious circle." },
+
+  { case:"TURKEY — The sliding lira makes imported energy and raw materials far more expensive for Turkish producers across the economy.",
+    q:"On an AD–AS diagram this is shown as:",
+    o:["AS shifts left — higher price level and lower real output (stagflation)","AD shifts right — a boom","AS shifts right — cheaper production","AD shifts left — falling prices"], a:0,
+    e:"Dearer imported inputs raise firms' costs, shifting short-run <b>AS left</b>. The result is a higher price level together with weaker output — <b>cost-push inflation / stagflation</b>." },
+
+  { case:"INDIA — India runs a large surplus on software and business-services exports, but imports most of its crude oil. World oil prices spike.",
+    q:"The effect on India's current account is best described as:",
+    o:["The services surplus fully insulates the current account","The oil import bill widens the deficit, only partly offset by the services surplus","Oil is irrelevant because services dominate","The rupee automatically appreciates to balance trade"], a:1,
+    e:"A higher oil import bill pushes the current account toward <b>deficit</b>; India's strong services exports <b>partly offset</b> it but rarely cover a large oil shock, so the rupee faces pressure." },
+
+  { case:"INDIA — A new entrant launches near-free mobile data. Incumbent telecom firms, a handful of large players, are forced to match the price cuts.",
+    q:"This behaviour is most characteristic of which market structure?",
+    o:["Perfect competition — firms are price-takers","Monopoly — a single seller","Oligopoly — few interdependent firms locked in a price war","Monopolistic competition — many tiny sellers"], a:2,
+    e:"A few large, interdependent firms whose pricing forces rivals to react is an <b>oligopoly</b>. The mutual price-matching here is a classic oligopolistic price war, not atomistic competition." },
+
   // ===== GRAPH-READING (applied) =====
   { q:"This diagram shows a market with a negative production externality. How does the socially efficient output (Q*) compare with the free-market output (Qm)?",
     g: qGph(`<path d="M55,42 L232,150" stroke="${QG.G}" stroke-width="2.6" fill="none"/>
@@ -4355,6 +4430,23 @@ function quizConfetti(host, count){
   setTimeout(()=>layer.remove(), 2000);
 }
 
+// ---- number count-up ----
+function quizCountUp(el, to, dur, prefix, suffix){
+  if(!el) return; dur=dur||700; const t0=performance.now(), ease=t=>1-Math.pow(1-t,3);
+  (function f(now){ const p=Math.min(1,(now-t0)/dur); el.textContent=(prefix||'')+Math.round(to*ease(p))+(suffix||''); if(p<1) requestAnimationFrame(f); })(performance.now());
+}
+// ---- flash the card gold (correct) or red (wrong) ----
+function quizFlash(correct){
+  const card=document.querySelector('.quiz-card'); if(!card) return;
+  card.classList.remove('flash-ok','flash-no'); void card.offsetWidth; card.classList.add(correct?'flash-ok':'flash-no');
+}
+// ---- grow an XP bar fill from 0 on (re)render ----
+function quizGrowXP(root){
+  const xf=(root||document).querySelector('.quiz-xp-fill'); if(!xf) return;
+  const w=xf.style.width; xf.style.width='0%';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ xf.style.width=w; }));
+}
+
 /* ===== LIVE EQUILIBRIUM GRAPH (price-ceiling style) =====
    d = distance from equilibrium, 1 = large shortage, 0 = market cleared.
    D: (60,45)->(284,225)  S: (60,225)->(284,45)  cross at E(172,135). */
@@ -4384,7 +4476,7 @@ function quizGraphSVG(d){
     <text x="270" y="40" fill="#8a8275" font-size="11" font-family="Montserrat,monospace">S</text>
     <line x1="44" y1="135" x2="172" y2="135" stroke="#E8B81C" stroke-width="1" stroke-dasharray="3 3" opacity=".45"/>
     <line x1="172" y1="135" x2="172" y2="250" stroke="#E8B81C" stroke-width="1" stroke-dasharray="3 3" opacity=".45"/>
-    <circle cx="172" cy="135" r="4" fill="none" stroke="#E8B81C" stroke-width="1.5" opacity=".7"/>
+    <circle class="eq-target" cx="172" cy="135" r="4" fill="none" stroke="#E8B81C" stroke-width="1.5" opacity=".7"/>
     <text x="176" y="130" fill="#E8B81C" font-size="10" font-family="Montserrat,monospace" opacity=".85">E (P*)</text>
     <rect id="ql-band" x="${g.qs}" y="${g.py-5}" width="${Math.max(0,g.qd-g.qs)}" height="10" fill="#E06A5A" opacity="${g.cleared?0:0.3}" rx="2"/>
     <line id="ql-price" x1="44" y1="${g.py}" x2="${g.qd}" y2="${g.py}" stroke="#E8B81C" stroke-width="2.6" stroke-dasharray="6 4"/>
@@ -4450,6 +4542,7 @@ function renderQuiz(){
              <button class="quiz-btn" onclick="quizStart(false)">Start today's quiz</button>
            </div>`}
     </div>`;
+  quizGrowXP(stage);
   if(login.claimed){ const el=document.getElementById('quiz-login'); if(el) setTimeout(()=>el.classList.add('show'),40); quizConfetti(stage.querySelector('.quiz-card'), 20); }
 }
 
@@ -4470,6 +4563,7 @@ function quizRenderQuestion(){
         <span class="quiz-timer" id="quiz-timer">${QUIZ_TIME}s</span>
       </div>
       <div class="quiz-progress-track"><div class="quiz-progress-fill" style="width:${(st.i/n)*100}%"></div></div>
+      <div class="quiz-timerbar"><div class="quiz-timerbar-fill" id="quiz-timerbar-fill" style="animation-duration:${QUIZ_TIME}s"></div></div>
       <div class="quiz-live-wrap">
         <div class="quiz-graph-panel">${quizGraphSVG(st.d)}</div>
         <div class="quiz-q-panel">
@@ -4487,7 +4581,7 @@ function quizRenderQuestion(){
   quizStartTimer();
 }
 
-function quizStopTimer(){ if(quizState&&quizState.timerId){ clearInterval(quizState.timerId); quizState.timerId=null; } }
+function quizStopTimer(){ if(quizState&&quizState.timerId){ clearInterval(quizState.timerId); quizState.timerId=null; } const tb=document.getElementById('quiz-timerbar-fill'); if(tb) tb.style.animationPlayState='paused'; }
 function quizStartTimer(){
   const st=quizState; if(!st) return;
   st.timeLeft=QUIZ_TIME;
@@ -4506,7 +4600,7 @@ function quizTimeout(){
   const st=quizState; if(!st) return; const q=st.questions[st.i];
   document.querySelectorAll('#quiz-options .quiz-opt').forEach((b,bi)=>{ b.disabled=true; if(bi===q.a) b.classList.add('correct'); });
   st.combo=0; st.answers.push({ q:q.q, chosen:-1, correct:false });
-  const oldD=st.d; st.d=quizClampD(st.d+QUIZ_STEP); quizAnimateGraph(oldD, st.d, true);
+  const oldD=st.d; st.d=quizClampD(st.d+QUIZ_STEP); quizAnimateGraph(oldD, st.d, true); quizFlash(false);
   const exp=document.getElementById('quiz-explain');
   exp.innerHTML=`<div class="quiz-explain-txt"><b>Time's up — shortage worsens.</b> ${q.e}</div>`; exp.classList.add('show');
   quizShowNext();
@@ -4528,11 +4622,12 @@ function quizAnswer(ix){
     st.xpEarned+=gain;
     if(opts[q.a]) opts[q.a].classList.add('pop');
     st.d=quizClampD(st.d-QUIZ_STEP); quizAnimateGraph(oldD, st.d, false);
-    quizConfetti(document.querySelector('.quiz-card'), 28);
+    quizFlash(true); quizConfetti(document.querySelector('.quiz-card'), 28);
     exp.innerHTML=`<div class="quiz-xp-line">+${gain} XP ${speedBonus>=7?'<span class="quiz-tag speed">Fast</span>':''} ${st.combo>1?`<span class="quiz-tag combo">Combo ×${st.combo}</span>`:''}</div><div class="quiz-explain-txt"><b>Correct.</b> ${q.e}</div>`;
   } else {
     st.combo=0;
     st.d=quizClampD(st.d+QUIZ_STEP); quizAnimateGraph(oldD, st.d, true);
+    quizFlash(false);
     exp.innerHTML=`<div class="quiz-explain-txt"><b>Not quite — shortage worsens.</b> ${q.e}</div>`;
   }
   exp.classList.add('show');
@@ -4571,10 +4666,10 @@ function quizFinish(){
       <span style="color:#8a8275">Answer: ${keys[q.a]}) ${q.o[q.a]}</span></span></div>`; }).join('');
   stage.innerHTML=`
     <div class="quiz-card" style="max-width:720px;margin:0 auto">
-      <div class="quiz-score-ring">${score}/${n}</div>
-      <div class="quiz-score-sub">${msg}${cleared?'':' · '+(cleared?'':'market still in shortage')}</div>
+      <div class="quiz-score-ring"><span id="ql-score">0</span>/${n}</div>
+      <div class="quiz-score-sub">${msg}</div>
       <div class="quiz-finalgraph">${quizGraphSVG(st.d)}</div>
-      <div class="quiz-xp-earned">+${totalXP} XP${completion?` <span class="quiz-xp-note">(incl. +${completion} perfect bonus)</span>`:''}</div>
+      <div class="quiz-xp-earned">+<span id="ql-xpe">0</span> XP${completion?` <span class="quiz-xp-note">(incl. +${completion} perfect bonus)</span>`:''}</div>
       ${res.leveledTo?`<div class="quiz-levelup" id="quiz-levelup">Level up — you reached Level ${res.leveledTo}</div>`:''}
       <div class="quiz-xpbar-wrap" style="margin:16px 0 6px">
         <div class="quiz-xp-row"><span class="quiz-lvl">LV ${lv.level}</span><span class="quiz-xp-num">${res.total} XP</span></div>
@@ -4587,6 +4682,9 @@ function quizFinish(){
         <button class="quiz-btn" onclick="quizStart(true)">Practice 5 more</button>
       </div>
     </div>`;
+  quizCountUp(document.getElementById('ql-score'), score, 650);
+  quizCountUp(document.getElementById('ql-xpe'), totalXP, 800);
+  quizGrowXP(stage);
   quizConfetti(document.querySelector('.quiz-card'), cleared?48:18);
   if(cleared){ const eq=document.getElementById('ql-eq'); if(eq){ eq.classList.add('eqburst'); } }
   if(res.leveledTo){ const el=document.getElementById('quiz-levelup'); if(el) setTimeout(()=>el.classList.add('show'),60); }
@@ -7923,6 +8021,11 @@ const _F = {
   util: { xName: 'Q', yName: 'U', xLabel: 'Units', yLabel: 'Utility', fmtX: v => lgNum(v) + 'u', fmtY: v => lgNum(v) + ' u' },
   prod: { xName: 'L', yName: 'Q', xLabel: 'Labour', yLabel: 'Output', fmtX: v => lgNum(v) + ' L', fmtY: v => lgNum(v) + 'u' },
   cost: { xName: 'Q', yName: 'C', xLabel: 'Quantity', yLabel: 'Cost', fmtX: v => lgNum(v) + 'u', fmtY: lgMoney },
+  yp:   { xName: 'Y', yName: 'P', xLabel: 'Real output (Y)', yLabel: 'Price level', fmtX: v => lgNum(v), fmtY: v => lgNum(v) },
+  ae:   { xName: 'Y', yName: 'AE', xLabel: 'National income (Y)', yLabel: 'Aggregate expenditure', fmtX: v => lgNum(v), fmtY: v => lgNum(v) },
+  jw:   { xName: 'Y', yName: 'J,W', xLabel: 'National income (Y)', yLabel: 'Injections & withdrawals', fmtX: v => lgNum(v), fmtY: v => lgNum(v) },
+  fx:   { xName: 'Q', yName: 'ER', xLabel: 'Quantity of currency', yLabel: 'Exchange rate', fmtX: v => lgNum(v) + 'm', fmtY: v => lgNum(v) },
+  trade:{ xName: 'Y', yName: 'X,M', xLabel: 'National income (Y)', yLabel: 'Exports & imports', fmtX: v => lgNum(v), fmtY: v => lgNum(v) },
 };
 const _VIO = '#A78BFA', _AMB = '#E0A33E', _GRN = '#7BC47F';
 const PLOT_RECIPES = [
@@ -7958,6 +8061,26 @@ const PLOT_RECIPES = [
     { id:'marginal-cost', name:'Marginal cost (U-shape)', diff:'medium', note:'Marginal cost falls while returns rise, then climbs once diminishing returns bite — the classic U.', domain:{xMax:24,yMax:40}, axes:_F.cost, showEq:false, curves:[_mth('MC','Marginal cost','up',16,-1.6,0.075,{abbr:'MC'})], chips:[{id:'steep',label:'Costs climb faster',glyph:'↑',moves:[{curve:'MC',steepMul:1.3}]}] },
     { id:'average-cost', name:'Average cost (U-shape)', diff:'medium', note:'Average cost falls as fixed costs spread, then rises as diminishing returns dominate. Its lowest point is the efficient scale.', domain:{xMax:24,yMax:40}, axes:_F.cost, showEq:false, curves:[_mth('AC','Average cost','up',30,-2.6,0.075,{abbr:'AC'})], chips:[{id:'steep',label:'Less efficient',glyph:'↑',moves:[{curve:'AC',steepMul:1.25}]}] },
     { id:'mc-ac', name:'MC cuts AC at its minimum', diff:'hard', note:'Marginal cost crosses average cost exactly at AC’s lowest point. Below it MC pulls the average down; above it MC drags it up.', domain:{xMax:24,yMax:40}, axes:_F.cost, showEq:true, curves:[_mth('AC','Average cost','up',30,-2.6,0.075,{abbr:'AC'}),_mth('MC','Marginal cost','up',-2.94,0.6,0,{abbr:'MC',color:_AMB})], chips:[] },
+  ]},
+  { topic: 'National income', blurb: 'circular flow, Keynesian cross, the multiplier & AD–AS', recipes: [
+    { id:'circular-jw', name:'Injections = Withdrawals', diff:'medium', note:'National income settles where injections (I + G + X) equal withdrawals (S + T + M). Withdrawals rise with income; injections are largely autonomous. Shift injections and watch equilibrium income move.', domain:{xMax:100,yMax:60}, axes:_F.jw, showEq:true, curves:[_lin('W','Withdrawals (S+T+M)','up',4,0.5,{abbr:'W'}),_mth('J','Injections (I+G+X)','flat',25,0,0,{abbr:'J',color:_GRN})], chips:[{id:'jup',label:'Injections ↑ (I, G or X)',glyph:'↑',moves:[{curve:'J',dShift:10}]},{id:'jdn',label:'Injections ↓',glyph:'↓',moves:[{curve:'J',dShift:-10}]}] },
+    { id:'keynes-cross', name:'Keynesian cross', diff:'hard', note:'Equilibrium income is where planned spending (AE) meets the 45° line (AE = Y). The AE line’s slope is the marginal propensity to consume. Raise autonomous spending and the economy multiplies up to a new income.', domain:{xMax:100,yMax:100}, axes:_F.ae, showEq:true, curves:[_lin('AE','Aggregate expenditure','up',20,0.6,{abbr:'AE'}),_lin('Y45','45° line (AE = Y)','up',0,1,{abbr:'45°',color:_GRN})], chips:[{id:'inj',label:'Autonomous spending ↑',glyph:'↑',moves:[{curve:'AE',dShift:12}]},{id:'cut',label:'Autonomous spending ↓',glyph:'↓',moves:[{curve:'AE',dShift:-12}]}] },
+    { id:'multiplier', name:'The multiplier', diff:'hard', note:'A small rise in injections raises income by a MULTIPLE: k = 1 ÷ (1 − MPC). A steeper AE line (higher MPC) ripples each injection further; a flatter one damps it. Inject spending, then steepen AE to feel the difference.', domain:{xMax:100,yMax:100}, axes:_F.ae, showEq:true, curves:[_lin('AE','Aggregate expenditure','up',20,0.6,{abbr:'AE'}),_lin('Y45','45° line (AE = Y)','up',0,1,{abbr:'45°',color:_GRN})], chips:[{id:'inj',label:'Inject spending',glyph:'↑',moves:[{curve:'AE',dShift:10}]},{id:'bigmpc',label:'Higher MPC (steeper AE)',glyph:'↗',moves:[{curve:'AE',steepMul:1.3}]}] },
+    { id:'ad-as', name:'AD–AS equilibrium', diff:'medium', note:'The macro economy settles where aggregate demand meets short-run aggregate supply, fixing the price level and real output. Shift AD with fiscal or monetary policy, or strike AS with a cost shock.', domain:{xMax:100,yMax:60}, axes:_F.yp, showEq:true, curves:[_lin('AD','Aggregate demand','down',55,-0.5,{abbr:'AD'}),_lin('AS','Short-run supply','up',10,0.5,{abbr:'AS'})], chips:[{id:'adr',label:'AD ↑ (expansion)',glyph:'→',moves:[{curve:'AD',dShift:14}]},{id:'adl',label:'AD ↓ (contraction)',glyph:'←',moves:[{curve:'AD',dShift:-14}]},{id:'asl',label:'AS ↓ (cost-push)',glyph:'↑',moves:[{curve:'AS',dShift:12}]}] },
+    { id:'cost-push', name:'Cost-push inflation', diff:'hard', note:'A supply shock — dearer oil, a weaker currency, higher wages — shifts short-run AS left. The price level rises while real output falls: stagflation. Reflate AD and see the policy trap.', domain:{xMax:100,yMax:60}, axes:_F.yp, showEq:true, curves:[_lin('AD','Aggregate demand','down',55,-0.5,{abbr:'AD'}),_lin('AS','Short-run supply','up',10,0.5,{abbr:'AS'})], chips:[{id:'shock',label:'Cost shock — AS ↓',glyph:'↑',moves:[{curve:'AS',dShift:14}]},{id:'reflate',label:'Reflate — AD ↑',glyph:'→',moves:[{curve:'AD',dShift:12}]}] },
+    { id:'lras', name:'Long-run AS (full employment)', diff:'hard', note:'In the classical long run, supply is near-vertical at the full-employment level of output. Boosting AD then raises only the price level, not real output — the root of demand-pull inflation.', domain:{xMax:100,yMax:60}, axes:_F.yp, showEq:true, curves:[_lin('LRAS','Long-run supply','up',-170,4,{abbr:'LRAS',color:_AMB}),_lin('AD','Aggregate demand','down',70,-0.6,{abbr:'AD'})], chips:[{id:'adr',label:'AD ↑ — only prices rise',glyph:'→',moves:[{curve:'AD',dShift:16}]}] },
+  ]},
+  { topic: 'Market structures', blurb: 'profit maximisation, competition, monopoly & shutdown', recipes: [
+    { id:'profit-max', name:'Profit maximisation (MR = MC)', diff:'medium', note:'Every firm maximises profit where marginal revenue equals marginal cost. Below that output an extra unit adds more revenue than cost; beyond it, cost outruns revenue. Shift either curve to find the new best output.', domain:{xMax:100,yMax:60}, axes:_F.qp, showEq:true, curves:[_lin('MR','Marginal revenue','down',50,-0.9,{abbr:'MR'}),_lin('MC','Marginal cost','up',6,0.8,{abbr:'MC'})], chips:[{id:'demup',label:'Demand ↑ (MR →)',glyph:'→',moves:[{curve:'MR',dShift:12}]},{id:'costup',label:'Costs ↑ (MC ↑)',glyph:'↑',moves:[{curve:'MC',dShift:10}]}] },
+    { id:'perfect-comp', name:'Perfect competition (firm)', diff:'hard', note:'A price-taker faces a flat demand: price = AR = MR. It produces where P = MC. The U-shaped average-cost curve (shown for reference) decides whether that output earns profit or loss. Drag the price with the chips.', domain:{xMax:100,yMax:60}, axes:_F.qp, showEq:true, curves:[_mth('P','Price = MR = AR','flat',30,0,0,{abbr:'P',color:_GRN}),_lin('MC','Marginal cost','up',4,0.7,{abbr:'MC'}),_mth('ATC','Average total cost','up',44,-1.4,0.014,{abbr:'ATC',color:_AMB})], chips:[{id:'pup',label:'Market price ↑',glyph:'↑',moves:[{curve:'P',dShift:8}]},{id:'pdn',label:'Market price ↓',glyph:'↓',moves:[{curve:'P',dShift:-8}]}] },
+    { id:'monopoly', name:'Monopoly', diff:'hard', note:'A monopolist’s marginal revenue lies below its demand (AR) curve. It sets output where MR = MC, then charges the highest price the demand curve allows — above marginal cost, the source of monopoly profit.', domain:{xMax:100,yMax:60}, axes:_F.qp, showEq:true, curves:[_lin('MR','Marginal revenue','down',50,-1.2,{abbr:'MR'}),_lin('MC','Marginal cost','up',6,0.7,{abbr:'MC'}),_lin('AR','Demand (AR)','down',50,-0.6,{abbr:'AR',color:_VIO})], chips:[{id:'demup',label:'Demand ↑',glyph:'→',moves:[{curve:'MR',dShift:12},{curve:'AR',dShift:12}]},{id:'costup',label:'Costs ↑',glyph:'↑',moves:[{curve:'MC',dShift:10}]}] },
+    { id:'mon-comp', name:'Monopolistic competition', diff:'hard', note:'Many differentiated sellers each face a gently downward-sloping demand. They profit-maximise at MR = MC, but free entry erodes any supernormal profit until price just meets average cost in the long run. Add entrants to watch demand fade.', domain:{xMax:100,yMax:60}, axes:_F.qp, showEq:true, curves:[_lin('MR','Marginal revenue','down',46,-1.0,{abbr:'MR'}),_lin('MC','Marginal cost','up',8,0.7,{abbr:'MC'}),_lin('AR','Demand (AR)','down',46,-0.5,{abbr:'AR',color:_VIO})], chips:[{id:'entry',label:'New entrants (demand ↓)',glyph:'←',moves:[{curve:'MR',dShift:-10},{curve:'AR',dShift:-10}]}] },
+    { id:'shutdown', name:'Shutdown point', diff:'hard', note:'In the short run a firm produces only while price covers average variable cost. Drag the price line below AVC’s minimum and every unit deepens the loss — time to shut down. MC cuts AVC at its lowest point.', domain:{xMax:100,yMax:60}, axes:_F.qp, showEq:false, curves:[_lin('MC','Marginal cost','up',4,0.8,{abbr:'MC'}),_mth('AVC','Average variable cost','up',26,-0.9,0.012,{abbr:'AVC',color:_AMB})], policy:{kind:'price',label:'Price',value:22,draggable:true}, chips:[] },
+  ]},
+  { topic: 'External sector', blurb: 'the foreign-exchange market, the balance of payments & trade', recipes: [
+    { id:'forex-eq', name:'Exchange-rate equilibrium', diff:'medium', note:'A currency’s price is set in the foreign-exchange market where demand for it (exports, inflows) meets supply of it (imports, outflows). Shift either side to float the rate up or down.', domain:{xMax:100,yMax:60}, axes:_F.fx, showEq:true, curves:[_lin('D','Demand for currency','down',55,-0.5,{abbr:'D$'}),_lin('S','Supply of currency','up',10,0.5,{abbr:'S$'})], chips:[{id:'demup',label:'Exports / inflows ↑ — appreciate',glyph:'→',moves:[{curve:'D',dShift:14}]},{id:'supup',label:'Imports / outflows ↑ — depreciate',glyph:'←',moves:[{curve:'S',dShift:-14}]}] },
+    { id:'depreciation', name:'Currency depreciation', diff:'hard', note:'Cut interest rates or lose confidence and capital flows out: the supply of the currency rises and demand falls, so the exchange rate drops. Imports cost more, exports get cheaper.', domain:{xMax:100,yMax:60}, axes:_F.fx, showEq:true, curves:[_lin('D','Demand for currency','down',55,-0.5,{abbr:'D$'}),_lin('S','Supply of currency','up',10,0.5,{abbr:'S$'})], chips:[{id:'out',label:'Capital outflow — S ↑',glyph:'←',moves:[{curve:'S',dShift:-16}]},{id:'conf',label:'Lost confidence — D ↓',glyph:'↓',moves:[{curve:'D',dShift:-14}]}] },
+    { id:'trade-balance', name:'Trade balance (X = M)', diff:'medium', note:'Imports climb with national income while exports depend on the rest of the world. Trade is balanced where X = M; beyond that income, imports pull the current account into deficit.', domain:{xMax:100,yMax:60}, axes:_F.trade, showEq:true, curves:[_lin('M','Imports','up',4,0.5,{abbr:'M'}),_mth('X','Exports','flat',30,0,0,{abbr:'X',color:_GRN})], chips:[{id:'xup',label:'World demand ↑ (X ↑)',glyph:'↑',moves:[{curve:'X',dShift:10}]},{id:'weak',label:'Weaker currency (X ↑, M ↓)',glyph:'→',moves:[{curve:'X',dShift:8},{curve:'M',dShift:-6}]}] },
   ]},
 ];
 const PLOT_RECIPE_INDEX = {};
