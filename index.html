@@ -1473,12 +1473,12 @@
 
   /* FIGMA RE-SKIN */
   body[data-theme="dark"] {
-    --bg: #040404;
-    --chrome: #020202;
-    --chrome-2: #0C0B09;
-    --chrome-3: #15120C;
+    --bg: #000000;
+    --chrome: #000000;
+    --chrome-2: #000000;
+    --chrome-3: #0A0A0A;
     --canvas-bg: #000000;
-    --canvas-border: #3A352A;
+    --canvas-border: #2A2A2A;
     --curve-d: #55A7FF;
     --curve-s: #FF6666;
     --curve-shift: #E7BE2E;
@@ -1490,11 +1490,11 @@
     --text-primary: #F6F2E8;
     --text-secondary: #A7A094;
     --text-muted: #6C655A;
-    --panel-bg: #0A0A08;
-    --panel-border: #2C271C;
-    --input-bg: #111010;
-    --input-border: #332E22;
-    --grid-color: #16130C;
+    --panel-bg: #000000;
+    --panel-border: #222222;
+    --input-bg: #0A0A0A;
+    --input-border: #2A2A2A;
+    --grid-color: #141414;
     --axis-color: #D8CFB7;
     --sidebar-w: 330px;
     --header-h: 58px;
@@ -1519,10 +1519,34 @@
   }
 
   body {
+    background: var(--bg);
+  }
+
+  /* ===== FULL-BLACK FLATTENING — removes the diagonal/gold gradients so the
+     UI reads as a hand-built terminal, not an AI mock. Dark theme only. ===== */
+  body[data-theme="dark"] header { background:#000; box-shadow:0 1px 0 var(--panel-border); }
+  body[data-theme="dark"] .app-layout { background:#000; border-top-color:#151515; }
+  body[data-theme="dark"] .sidebar { background:#000; }
+  body[data-theme="dark"] .params-area { background:#000; }
+  body[data-theme="dark"] .right-panel { background:#000; }
+  body[data-theme="dark"] .main-area { background:#000; }
+  body[data-theme="dark"] .canvas-wrap { background:#000 !important; }
+  body[data-theme="dark"] .dashboard-view,
+  body[data-theme="dark"] .study-deck,
+  body[data-theme="dark"] .quiz-view,
+  body[data-theme="dark"] .paper-view { background:#000; }
+  body[data-theme="dark"] .quiz-card,
+  body[data-theme="dark"] .dash-card,
+  body[data-theme="dark"] .study-card { background:#070707; }
+  body[data-theme="dark"] .wb-palette { background:#0A0A0A; }
+  body[data-theme="dark"] .landing::before,
+  body[data-theme="dark"] .landing::after { background:none; }
+  body[data-theme="dark"] #graph-canvas {
     background:
-      radial-gradient(circle at 20% 0%, #E8B81C12, transparent 28%),
-      radial-gradient(circle at 100% 100%, #E8B81C0d, transparent 26%),
-      var(--bg);
+      linear-gradient(90deg, #191919 1px, transparent 1px),
+      linear-gradient(#191919 1px, transparent 1px),
+      #000;
+    background-size:44px 44px;
   }
 
   header {
@@ -2216,7 +2240,7 @@
   }
   .wb-divider { width: 18px; height: 1px; background: #E8B81C44; }
 
-  .dashboard-view, .study-deck, .quiz-view {
+  .dashboard-view, .study-deck, .quiz-view, .paper-view {
     display: none;
     position: fixed;
     inset: var(--header-h) 0 0 0;
@@ -2225,8 +2249,32 @@
     padding: 34px 48px;
     background: radial-gradient(circle at 50% 0%, #E8B81C11, transparent 32%), #121009;
   }
-  .dashboard-view.active, .study-deck.active, .quiz-view.active { display: block; }
-  .dashboard-inner, .study-inner, .quiz-inner { max-width: 1080px; margin: 0 auto; }
+  .dashboard-view.active, .study-deck.active, .quiz-view.active, .paper-view.active { display: block; }
+  .dashboard-inner, .study-inner, .quiz-inner, .paper-inner { max-width: 1080px; margin: 0 auto; }
+
+  /* ===== ON PAPER tab ===== */
+  .paper-inner { max-width: 880px; }
+  .paper-step { display: flex; gap: 20px; align-items: flex-start; padding: 26px 0; border-top: 1px solid var(--panel-border); }
+  .paper-step-no { font-family: 'Montserrat', monospace; font-size: 13px; font-weight: 700; color: var(--gold); letter-spacing: 1px; padding-top: 4px; min-width: 34px; }
+  .paper-step-body { flex: 1; min-width: 0; }
+  .paper-step-body h2 { font-family: 'Cinzel', Georgia, serif; font-size: 20px; color: var(--text-primary); margin: 0 0 8px; letter-spacing: 0.3px; }
+  .paper-step-body p { font-size: 13.5px; line-height: 1.65; color: var(--text-secondary); margin: 0 0 14px; max-width: 560px; }
+  .paper-step-body b { color: var(--text-primary); font-weight: 600; }
+  .paper-step-body em { color: var(--gold); font-style: normal; }
+  .paper-svg { width: 320px; max-width: 100%; height: auto; border: 1px solid var(--panel-border); background: #000; padding: 6px; }
+  .paper-svg-wide { width: 420px; }
+  body[data-theme="light"] .paper-svg { background: var(--panel-bg); }
+  .paper-cta { margin-top: 14px; background: transparent; border: 1px solid var(--gold); color: var(--gold); font-family: 'Montserrat', sans-serif; font-size: 11.5px; font-weight: 600; letter-spacing: 0.4px; padding: 9px 14px; cursor: pointer; border-radius: 0; transition: background .15s; }
+  .paper-cta:hover { background: var(--gold); color: #000; }
+  .paper-checklist { margin: 30px 0 60px; border: 1px solid var(--gold); border-left: 3px solid var(--gold); padding: 22px 26px; background: #0A0A0A; }
+  body[data-theme="light"] .paper-checklist { background: var(--panel-bg); }
+  .paper-checklist h2 { font-family: 'Cinzel', Georgia, serif; font-size: 18px; color: var(--gold); margin: 0 0 14px; }
+  .paper-checklist ul { list-style: none; margin: 0; padding: 0; }
+  .paper-checklist li { font-size: 13.5px; line-height: 1.5; color: var(--text-secondary); padding: 7px 0; display: flex; gap: 11px; align-items: baseline; border-bottom: 1px solid var(--panel-border); }
+  .paper-checklist li:last-child { border-bottom: 0; }
+  .paper-checklist li span { color: var(--gold); font-weight: 700; }
+  .paper-checklist li em { color: var(--gold); font-style: normal; }
+  @media (max-width: 640px) { .paper-step { flex-direction: column; gap: 10px; } .paper-svg, .paper-svg-wide { width: 100%; } }
   .quiz-inner { max-width: 980px; }
 
   /* ===== DAILY QUIZ ===== */
@@ -2809,6 +2857,23 @@
   .ps-body::-webkit-scrollbar { width: 3px; }
   .ps-body::-webkit-scrollbar-thumb { background: var(--input-border); border-radius: 2px; }
 
+  /* Case studies */
+  .ps-case-intro { font-size: 11px; line-height: 1.55; color: var(--text-muted); margin: 2px 0 12px; }
+  .ps-case-country { font-family: 'Montserrat', monospace; font-size: 9px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--gold); margin: 12px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--panel-border); }
+  .ps-case-card { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 3px; background: var(--input-bg); border: 1px solid var(--panel-border); border-left: 2px solid var(--gold); border-radius: 0; padding: 10px 12px; margin-bottom: 7px; cursor: pointer; transition: border-color .15s, background .15s; }
+  .ps-case-card:hover { background: #E8B81C10; border-left-color: var(--gold-light); }
+  .ps-case-title { font-family: 'Cinzel', serif; font-size: 13.5px; color: var(--text-primary); font-weight: 600; }
+  .ps-case-sub { font-family: 'Montserrat', sans-serif; font-size: 9.5px; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-muted); }
+  .ps-case-back { background: transparent; border: none; color: var(--gold); font-family: 'Montserrat', sans-serif; font-size: 10.5px; letter-spacing: 0.4px; cursor: pointer; padding: 0 0 8px; }
+  .ps-case-head { margin-bottom: 12px; }
+  .ps-case-flag { font-family: 'Montserrat', monospace; font-size: 9px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--gold); }
+  .ps-case-head h3 { font-family: 'Cinzel', serif; font-size: 18px; color: var(--text-primary); margin: 3px 0 0; font-weight: 600; }
+  .ps-case-block { margin-bottom: 13px; }
+  .ps-case-label { display: block; font-family: 'Montserrat', monospace; font-size: 8.5px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+  .ps-case-block p { font-size: 12px; line-height: 1.6; color: var(--text-secondary); margin: 0; }
+  .ps-case-takeaway { border-left: 2px solid var(--gold); padding: 8px 0 8px 11px; background: #E8B81C0a; }
+  .ps-case-takeaway .ps-case-label { color: var(--gold); }
+
   /* Teaching note */
   .ps-note {
     background: var(--input-bg); border-left: 2px solid var(--gold); border-radius: 8px;
@@ -2833,8 +2898,8 @@
   /* Library accordion */
   .ps-lib-group { border:1px solid var(--panel-border); border-radius:12px; overflow:hidden; background:var(--input-bg); margin-bottom:8px; }
   .ps-lib-hdr { width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; background:transparent; border:0; padding:12px 13px; cursor:pointer; text-align:left; }
-  .ps-lib-topic { font-family:'Montserrat',sans-serif; font-size:13px; font-weight:700; color:var(--text-primary); }
-  .ps-lib-blurb { font-size:10.5px; color:var(--text-muted); margin-top:2px; }
+  .ps-lib-topic { display:block; font-family:'Montserrat',sans-serif; font-size:13px; font-weight:700; color:var(--text-primary); }
+  .ps-lib-blurb { display:block; font-size:10.5px; color:var(--text-muted); margin-top:3px; line-height:1.4; }
   .ps-lib-chev { color:var(--gold); font-size:11px; transition:transform 0.18s; }
   .ps-lib-hdr.open .ps-lib-chev { transform:rotate(90deg); }
   .ps-lib-count { font-family:'Montserrat',monospace; font-size:9px; color:var(--text-muted); }
@@ -3125,7 +3190,8 @@
   /* dashboard / study-deck full-screen sections (were hardcoded #121009) */
   body[data-theme="light"] .dashboard-view,
   body[data-theme="light"] .study-deck,
-  body[data-theme="light"] .quiz-view {
+  body[data-theme="light"] .quiz-view,
+  body[data-theme="light"] .paper-view {
     background: radial-gradient(circle at 50% 0%, #B58E2610, transparent 32%), var(--bg);
   }
   body[data-theme="light"] .quiz-card { background: linear-gradient(180deg, #FFFDF7, #F4EEDF 60%); border-color: var(--panel-border); }
@@ -3356,6 +3422,7 @@
       <span id="nav-dashboard" onclick="setAppView('dashboard')">Dashboard</span>
       <span id="nav-scenario" class="active" onclick="setAppView('scenario')">Plot</span>
       <span id="nav-study" onclick="setAppView('study')">Study deck</span>
+      <span id="nav-paper" onclick="setAppView('paper')">On paper</span>
       <span id="nav-quiz" onclick="setAppView('quiz')">Daily quiz</span>
     </nav>
   </div>
@@ -3419,6 +3486,148 @@
       <p>Five fresh questions every day — concepts and graph-reading.<br>Keep your streak alive and test what you've mastered.</p>
     </div>
     <div id="quiz-stage"></div>
+  </div>
+</section>
+
+<!-- ======================= ON PAPER (draw graphs by hand) ======================= -->
+<section class="paper-view" id="paper-view">
+  <div class="paper-inner">
+    <div class="dash-hero">
+      <h1>Drawing graphs on paper</h1>
+      <p>Screens are for playing. Exams are on paper. Here is the exact order markers want to see — axes first, curves next, equilibrium labelled, shifts shown clearly. Steal the checklist at the bottom.</p>
+    </div>
+
+    <div class="paper-step">
+      <div class="paper-step-no">01</div>
+      <div class="paper-step-body">
+        <h2>Set up the axes first</h2>
+        <p>Use a ruler. Draw the vertical axis for <b>price (P)</b> and the horizontal axis for <b>quantity (Q)</b>, meeting at the origin <b>O</b>. Put an arrowhead on each end and label the axis <em>and</em> its units. Half a page is plenty — too small and you can't show a shift.</p>
+        <svg viewBox="0 0 340 230" class="paper-svg" role="img" aria-label="Blank price-quantity axes">
+          <line x1="60" y1="20" x2="60" y2="195" stroke="var(--axis-color)" stroke-width="2"/>
+          <line x1="60" y1="195" x2="310" y2="195" stroke="var(--axis-color)" stroke-width="2"/>
+          <polygon points="60,12 56,24 64,24" fill="var(--axis-color)"/>
+          <polygon points="318,195 306,191 306,199" fill="var(--axis-color)"/>
+          <text x="40" y="30" fill="var(--gold)" font-size="15" font-family="Georgia,serif" font-style="italic">P</text>
+          <text x="300" y="215" fill="var(--gold)" font-size="15" font-family="Georgia,serif" font-style="italic">Q</text>
+          <text x="46" y="210" fill="var(--text-muted)" font-size="12" font-family="Georgia,serif">O</text>
+          <text x="80" y="40" fill="var(--text-muted)" font-size="10.5" font-family="'Montserrat',sans-serif">Price per unit ($)</text>
+          <text x="150" y="185" fill="var(--text-muted)" font-size="10.5" font-family="'Montserrat',sans-serif">Quantity (units)</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="paper-step">
+      <div class="paper-step-no">02</div>
+      <div class="paper-step-body">
+        <h2>Plot demand and supply</h2>
+        <p><b>Demand (D)</b> slopes <em>down</em> — high price, low quantity. <b>Supply (S)</b> slopes <em>up</em>. Draw each as a straight line unless the question asks for curvature, and <b>label the line itself</b> at its end (DD, SS) — not in a floating key. A line without a label earns no marks.</p>
+        <svg viewBox="0 0 340 230" class="paper-svg" role="img" aria-label="Downward demand and upward supply curves">
+          <line x1="60" y1="20" x2="60" y2="195" stroke="var(--axis-color)" stroke-width="2"/>
+          <line x1="60" y1="195" x2="310" y2="195" stroke="var(--axis-color)" stroke-width="2"/>
+          <line x1="75" y1="40" x2="285" y2="180" stroke="var(--curve-d)" stroke-width="2.4"/>
+          <line x1="75" y1="180" x2="285" y2="40" stroke="var(--curve-s)" stroke-width="2.4"/>
+          <text x="290" y="184" fill="var(--curve-d)" font-size="13" font-family="Georgia,serif" font-weight="bold">D</text>
+          <text x="290" y="44" fill="var(--curve-s)" font-size="13" font-family="Georgia,serif" font-weight="bold">S</text>
+          <text x="40" y="30" fill="var(--gold)" font-size="15" font-family="Georgia,serif" font-style="italic">P</text>
+          <text x="300" y="215" fill="var(--gold)" font-size="15" font-family="Georgia,serif" font-style="italic">Q</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="paper-step">
+      <div class="paper-step-no">03</div>
+      <div class="paper-step-body">
+        <h2>Find and label equilibrium</h2>
+        <p>Equilibrium <b>E</b> is where the lines cross. Drop a <em>dashed</em> line straight down to read <b>Q*</b> and straight across to read <b>P*</b>. Mark the point, write E, and label both axes readings. This single point is usually worth the most marks on the diagram.</p>
+        <svg viewBox="0 0 340 230" class="paper-svg" role="img" aria-label="Equilibrium where demand meets supply">
+          <line x1="60" y1="20" x2="60" y2="195" stroke="var(--axis-color)" stroke-width="2"/>
+          <line x1="60" y1="195" x2="310" y2="195" stroke="var(--axis-color)" stroke-width="2"/>
+          <line x1="75" y1="40" x2="285" y2="180" stroke="var(--curve-d)" stroke-width="2.4"/>
+          <line x1="75" y1="180" x2="285" y2="40" stroke="var(--curve-s)" stroke-width="2.4"/>
+          <line x1="180" y1="110" x2="180" y2="195" stroke="var(--text-muted)" stroke-width="1.3" stroke-dasharray="4 4"/>
+          <line x1="60" y1="110" x2="180" y2="110" stroke="var(--text-muted)" stroke-width="1.3" stroke-dasharray="4 4"/>
+          <circle cx="180" cy="110" r="4.5" fill="var(--gold)"/>
+          <text x="188" y="106" fill="var(--gold)" font-size="13" font-family="Georgia,serif" font-weight="bold">E</text>
+          <text x="40" y="115" fill="var(--text-secondary)" font-size="11" font-family="Georgia,serif" font-style="italic">P*</text>
+          <text x="173" y="212" fill="var(--text-secondary)" font-size="11" font-family="Georgia,serif" font-style="italic">Q*</text>
+          <text x="290" y="184" fill="var(--curve-d)" font-size="13" font-family="Georgia,serif" font-weight="bold">D</text>
+          <text x="290" y="44" fill="var(--curve-s)" font-size="13" font-family="Georgia,serif" font-weight="bold">S</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="paper-step">
+      <div class="paper-step-no">04</div>
+      <div class="paper-step-body">
+        <h2>Show a shift, not a wobble</h2>
+        <p>A determinant change moves the <em>whole</em> curve. Draw the new line clearly parallel and label it <b>D₁</b> (or S₁). Add a small arrow showing the direction, then mark the <b>new equilibrium E₁</b>. Never rub out the original — the marker needs to see the before and after.</p>
+        <svg viewBox="0 0 340 230" class="paper-svg" role="img" aria-label="Demand shifting right to a new equilibrium">
+          <line x1="60" y1="20" x2="60" y2="195" stroke="var(--axis-color)" stroke-width="2"/>
+          <line x1="60" y1="195" x2="310" y2="195" stroke="var(--axis-color)" stroke-width="2"/>
+          <line x1="70" y1="55" x2="230" y2="185" stroke="var(--curve-d)" stroke-width="2.2"/>
+          <line x1="120" y1="40" x2="285" y2="172" stroke="var(--curve-d)" stroke-width="2.2" stroke-dasharray="6 4" opacity="0.9"/>
+          <line x1="75" y1="185" x2="285" y2="45" stroke="var(--curve-s)" stroke-width="2.4"/>
+          <circle cx="156" cy="130" r="4" fill="var(--gold)"/>
+          <circle cx="202" cy="99" r="4" fill="var(--gold)"/>
+          <text x="140" y="126" fill="var(--gold)" font-size="12" font-family="Georgia,serif" font-weight="bold">E</text>
+          <text x="208" y="96" fill="var(--gold)" font-size="12" font-family="Georgia,serif" font-weight="bold">E₁</text>
+          <text x="225" y="188" fill="var(--curve-d)" font-size="12.5" font-family="Georgia,serif" font-weight="bold">D</text>
+          <text x="288" y="176" fill="var(--curve-d)" font-size="12.5" font-family="Georgia,serif" font-weight="bold">D₁</text>
+          <text x="288" y="49" fill="var(--curve-s)" font-size="12.5" font-family="Georgia,serif" font-weight="bold">S</text>
+          <line x1="150" y1="75" x2="185" y2="68" stroke="var(--gold)" stroke-width="1.6"/>
+          <polygon points="190,67 180,63 181,72" fill="var(--gold)"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="paper-step">
+      <div class="paper-step-no">05</div>
+      <div class="paper-step-body">
+        <h2>The circular flow of income</h2>
+        <p>The macro model markers love. <b>Households</b> supply factors and spend; <b>firms</b> pay incomes and sell output. The inner loop is real (factors, goods); the outer loop is money. National income settles where <b>injections (I + G + X)</b> refill what <b>withdrawals (S + T + M)</b> drain.</p>
+        <svg viewBox="0 0 440 300" class="paper-svg paper-svg-wide" role="img" aria-label="Four-sector circular flow of income">
+          <rect x="40" y="120" width="130" height="62" rx="2" fill="none" stroke="var(--curve-d)" stroke-width="2"/>
+          <rect x="270" y="120" width="130" height="62" rx="2" fill="none" stroke="var(--curve-s)" stroke-width="2"/>
+          <text x="105" y="148" fill="var(--curve-d)" font-size="13" font-family="Georgia,serif" font-weight="bold" text-anchor="middle">HOUSEHOLDS</text>
+          <text x="105" y="166" fill="var(--text-muted)" font-size="9" font-family="'Montserrat',sans-serif" text-anchor="middle">own the factors</text>
+          <text x="335" y="148" fill="var(--curve-s)" font-size="13" font-family="Georgia,serif" font-weight="bold" text-anchor="middle">FIRMS</text>
+          <text x="335" y="166" fill="var(--text-muted)" font-size="9" font-family="'Montserrat',sans-serif" text-anchor="middle">produce output</text>
+          <!-- top loop: spending H->F -->
+          <path d="M170 134 C 210 108, 230 108, 270 134" fill="none" stroke="var(--gold)" stroke-width="2"/>
+          <polygon points="270,134 258,128 261,138" fill="var(--gold)"/>
+          <text x="220" y="104" fill="var(--gold)" font-size="9.5" font-family="'Montserrat',sans-serif" text-anchor="middle">spending on goods</text>
+          <!-- bottom loop: income F->H -->
+          <path d="M270 168 C 230 194, 210 194, 170 168" fill="none" stroke="var(--gold)" stroke-width="2"/>
+          <polygon points="170,168 182,174 179,164" fill="var(--gold)"/>
+          <text x="220" y="206" fill="var(--gold)" font-size="9.5" font-family="'Montserrat',sans-serif" text-anchor="middle">wages, rent, interest, profit</text>
+          <!-- withdrawals (down, left) -->
+          <line x1="130" y1="182" x2="130" y2="248" stroke="var(--text-muted)" stroke-width="1.6" stroke-dasharray="5 4"/>
+          <polygon points="130,254 125,243 135,243" fill="var(--text-muted)"/>
+          <text x="130" y="270" fill="var(--text-secondary)" font-size="10.5" font-family="'Montserrat',sans-serif" text-anchor="middle" font-weight="bold">WITHDRAWALS</text>
+          <text x="130" y="284" fill="var(--text-muted)" font-size="9.5" font-family="'Montserrat',sans-serif" text-anchor="middle">S + T + M (leakages)</text>
+          <!-- injections (up, right) -->
+          <line x1="335" y1="248" x2="335" y2="182" stroke="var(--curve-shift)" stroke-width="1.6" stroke-dasharray="5 4"/>
+          <polygon points="335,178 330,189 340,189" fill="var(--curve-shift)"/>
+          <text x="335" y="270" fill="var(--curve-shift)" font-size="10.5" font-family="'Montserrat',sans-serif" text-anchor="middle" font-weight="bold">INJECTIONS</text>
+          <text x="335" y="284" fill="var(--text-muted)" font-size="9.5" font-family="'Montserrat',sans-serif" text-anchor="middle">I + G + X</text>
+          <text x="40" y="38" fill="var(--text-muted)" font-size="10" font-family="'Montserrat',sans-serif">Outer money loop in gold · leakages drain it, injections refill it</text>
+        </svg>
+        <button class="paper-cta" onclick="applyScenario('nat-circular-flow');setMode('scenario');setAppView('scenario')">Open the live injections = withdrawals model →</button>
+      </div>
+    </div>
+
+    <div class="paper-checklist">
+      <h2>Exam checklist</h2>
+      <ul>
+        <li><span>✓</span> Ruler for every straight line and axis.</li>
+        <li><span>✓</span> Both axes labelled <em>with units</em>, origin marked O.</li>
+        <li><span>✓</span> Each curve labelled on the line (DD, SS, AD, AS…).</li>
+        <li><span>✓</span> Equilibrium marked E, with dashed lines to P* and Q*.</li>
+        <li><span>✓</span> Shifts: new curve labelled D₁/S₁, direction arrow, new E₁.</li>
+        <li><span>✓</span> Title the diagram with what it shows.</li>
+        <li><span>✓</span> A sentence under it stating the result — the graph plus words win full marks.</li>
+      </ul>
+    </div>
   </div>
 </section>
 
@@ -3949,6 +4158,32 @@ const scenarioData = [
     reasoning: 'Beyond full employment, extra demand cannot raise real output, so it only raises prices. The gap is closed by contractionary policy — lower government spending, higher taxes, or a tighter monetary stance — which lowers AE back to the 45° line at Y_F.',
     keywords: ['inflationary gap', 'excess demand', 'demand-pull inflation', 'contractionary policy', 'full employment']
   },
+  {
+    id: 'nat-circular-flow',
+    domain: 'macro',
+    graph: 'jw',
+    title: 'Circular Flow (J = W)',
+    difficulty: 'medium',
+    desc: 'National income settles where injections refill what withdrawals drain.',
+    data: { w: { intercept: 4, slope: 0.5 }, j: 25 },
+    classification: 'Injections = Withdrawals',
+    answer: 'Circular Flow Equilibrium: In the circular flow of income, equilibrium national income is reached where planned Injections (I + G + X) equal planned Withdrawals (S + T + M). Withdrawals are the leakages that rise with income (shown by the upward-sloping W line); injections are largely autonomous (the flat J line). Where J = W, the flow is self-sustaining — income has no tendency to rise or fall.',
+    reasoning: 'If injections exceed withdrawals, spending returns to firms faster than it leaks out, so income and output expand. If withdrawals exceed injections, the flow shrinks and income contracts. Only where J = W is the circular flow in balance. A rise in any injection raises equilibrium income by a multiple (the multiplier effect).',
+    keywords: ['circular flow', 'injections', 'withdrawals', 'leakages', 'equilibrium income', 'S+T+M = I+G+X']
+  },
+  {
+    id: 'macro-multiplier',
+    domain: 'macro',
+    graph: 'keynes',
+    title: 'The Multiplier',
+    difficulty: 'hard',
+    desc: 'A rise in autonomous spending raises income by a multiple: k = 1 ÷ (1 − MPC).',
+    data: { ae: { intercept: 20, slope: 0.75 } },
+    classification: 'Multiplier effect',
+    answer: 'The Multiplier: An autonomous rise in spending (investment, government spending or exports) raises equilibrium income by a MULTIPLE of itself. The multiplier k = 1 ÷ (1 − MPC) = 1 ÷ MPW. The steeper the AE line (the higher the marginal propensity to consume), the larger the multiplier — each round of spending re-spends more, so income rises further before the new equilibrium on the 45° line is reached.',
+    reasoning: 'Spending is income to the next person, part of which is re-spent (MPC) and part withdrawn (MPW = 1 − MPC). The successive, shrinking rounds sum to 1 ÷ (1 − MPC). With MPC = 0.75 the multiplier is 4, so a $100 injection raises income by $400. A higher leakage (lower MPC) damps the multiplier.',
+    keywords: ['multiplier', 'MPC', 'MPW', 'k = 1/(1−MPC)', 'autonomous spending', 'rounds of spending']
+  },
 
   // UTILITY — LAW OF DMU
   {
@@ -4158,10 +4393,14 @@ function setAppView(view) {
   document.getElementById('dashboard-view').classList.toggle('active', view === 'dashboard');
   document.getElementById('study-deck').classList.toggle('active', view === 'study');
   document.getElementById('quiz-view').classList.toggle('active', view === 'quiz');
+  const paperEl = document.getElementById('paper-view');
+  if (paperEl) paperEl.classList.toggle('active', view === 'paper');
   document.querySelector('.app-layout').style.display = view === 'scenario' ? 'flex' : 'none';
   document.getElementById('nav-dashboard').classList.toggle('active', view === 'dashboard');
   document.getElementById('nav-scenario').classList.toggle('active', view === 'scenario');
   document.getElementById('nav-study').classList.toggle('active', view === 'study');
+  const navPaper = document.getElementById('nav-paper');
+  if (navPaper) navPaper.classList.toggle('active', view === 'paper');
   document.getElementById('nav-quiz').classList.toggle('active', view === 'quiz');
   if (view === 'dashboard') renderDashboardCards();
   if (view === 'study') renderStudyDeck();
@@ -8098,7 +8337,106 @@ function buildPlotDatasets(recipe) {
 }
 
 // ---- enter / rebuild plot studio ----
-let plotStudioState = { recipeId: 'eq-market', subTab: 'edit', openTopic: 'Equilibrium & policy', activeChips: {}, plotName: '' };
+let plotStudioState = { recipeId: 'eq-market', subTab: 'edit', openTopic: 'Equilibrium & policy', activeChips: {}, plotName: '', caseId: null };
+
+// ---- CASE STUDIES: real economies, the model that explains them, the moves to watch ----
+const CASE_STUDIES = [
+  { country:'United States', cases:[
+    { id:'us-stimulus', title:'The 2021 fiscal stimulus', recipe:'multiplier', model:'Keynesian multiplier',
+      situation:'Washington pushed roughly $800bn of extra spending into the economy. With a marginal propensity to consume near 0.75, the multiplier k = 1 ÷ (1 − 0.75) = 4.',
+      watch:'Tap the injection — the AE line lifts, and equilibrium income on the 45° line climbs by about four times the injection. Steepen AE (higher MPC) and the effect grows.',
+      moves:['inj','bigmpc'],
+      takeaway:'A $200bn injection can raise national income by ~$800bn. The leakage (1 − MPC) decides how far each dollar ripples.' },
+    { id:'us-fed-hike', title:'The Fed fights inflation', recipe:'ad-as', model:'AD–AS',
+      situation:'To cool demand-pull inflation, the Federal Reserve raised interest rates sharply in 2022–23, dampening consumption and investment.',
+      watch:'Tap “AD ↓ (contraction)” — aggregate demand shifts left, the price level eases and real output dips: the deliberate cost of disinflation.',
+      moves:['adl'],
+      takeaway:'Tight money shifts AD left — lower inflation, but weaker output in the short run.' },
+  ]},
+  { country:'Tanzania', cases:[
+    { id:'tz-gold', title:'A gold-price windfall', recipe:'trade-balance', model:'Trade balance (X vs M)',
+      situation:'Gold is Tanzania’s largest export. A jump in the world gold price lifts export earnings relative to imports.',
+      watch:'Tap “World demand ↑ (X ↑)” — the export line lifts, pushing the X = M balance to a higher income. The current account improves.',
+      moves:['xup'],
+      takeaway:'A commodity-price boom widens the trade surplus — but leaves the economy exposed when the price falls back.' },
+    { id:'tz-deprec', title:'A 15% shilling depreciation', recipe:'depreciation', model:'Foreign-exchange market',
+      situation:'The Tanzanian shilling weakened by about 15%. Imports became dearer and exports cheaper to the rest of the world.',
+      watch:'Tap the outflow / confidence moves — the supply of shillings rises and demand falls, so the rate drops. Cheaper exports then lift sales abroad.',
+      moves:['out','conf'],
+      takeaway:'Depreciation can improve the trade balance — if export and import demand are elastic enough (the Marshall–Lerner condition).' },
+  ]},
+  { country:'Turkey', cases:[
+    { id:'tr-lira', title:'Rate cuts and the lira', recipe:'depreciation', model:'Foreign-exchange market',
+      situation:'Against orthodoxy, Turkey cut interest rates into high inflation in 2021–22. Capital fled and the lira collapsed.',
+      watch:'Tap “Capital outflow — S ↑” and “Lost confidence — D ↓” — supply of lira surges while demand sinks, so the exchange rate falls steeply.',
+      moves:['out','conf'],
+      takeaway:'Cutting rates into inflation drives capital out — the currency can spiral far faster than textbook comparative statics suggest.' },
+    { id:'tr-stagflation', title:'Imported cost-push', recipe:'cost-push', model:'AD–AS supply shock',
+      situation:'The weak lira made imported energy and inputs far more expensive, squeezing firms across the economy.',
+      watch:'Tap “Cost shock — AS ↓” — short-run supply shifts left, the price level jumps while real output falls: classic stagflation. Reflating AD only adds more inflation.',
+      moves:['shock','reflate'],
+      takeaway:'A currency-driven cost shock delivers inflation AND falling output at once — the hardest trap for policy.' },
+  ]},
+  { country:'India', cases:[
+    { id:'in-oil', title:'Oil imports vs services exports', recipe:'trade-balance', model:'Trade balance (X vs M)',
+      situation:'India imports most of its crude oil but earns large surpluses on software and services exports.',
+      watch:'Lift world demand for exports, then picture an oil spike raising imports — watch the X = M balance swing between surplus and deficit.',
+      moves:['xup','weak'],
+      takeaway:'India’s current account is a tug-of-war: a services boom pulls it to surplus, an oil spike drags it to deficit.' },
+    { id:'in-telecom', title:'The telecom price war', recipe:'mon-comp', model:'Monopolistic competition',
+      situation:'A new entrant (Jio) flooded India’s mobile market with cheap data, forcing rivals to slash prices and consolidate.',
+      watch:'Tap “New entrants (demand ↓)” — each firm’s demand and marginal revenue fall as the market splits, eroding supernormal profit toward normal profit.',
+      moves:['entry'],
+      takeaway:'Free entry competes away profit: in the long run price is driven down toward average cost, and weaker firms exit.' },
+  ]},
+];
+const CASE_INDEX = {};
+CASE_STUDIES.forEach(g => g.cases.forEach(c => { CASE_INDEX[c.id] = { ...c, country: g.country }; }));
+
+function psLoadCase(id){
+  const c = CASE_INDEX[id]; if(!c) return;
+  psLoadRecipe(c.recipe);                 // loads the curves (sets subTab to 'edit')
+  plotStudioState.caseId = id;
+  plotStudioState.subTab = 'case';        // override: show the narrative instead
+  buildPlotStudio();
+}
+function psBackToCases(){ plotStudioState.subTab = 'cases'; plotStudioState.caseId = null; buildPlotStudio(); }
+
+function psRenderCases(){
+  let h = '<div class="ps-case-intro">Real economies — the model that explains each one, and the moves to watch it happen on the canvas.</div>';
+  CASE_STUDIES.forEach(g => {
+    h += `<div class="ps-case-country">${g.country}</div>`;
+    g.cases.forEach(c => {
+      h += `<button class="ps-case-card" onclick="psLoadCase('${c.id}')">
+        <span class="ps-case-title">${c.title}</span>
+        <span class="ps-case-sub">${c.model}</span>
+      </button>`;
+    });
+  });
+  return h;
+}
+
+function psRenderCaseNarrative(){
+  const c = CASE_INDEX[plotStudioState.caseId]; if(!c) return psRenderCases();
+  const recipe = PLOT_RECIPE_INDEX[c.recipe];
+  let h = `<button class="ps-case-back" onclick="psBackToCases()">← All case studies</button>`;
+  h += `<div class="ps-case-head"><span class="ps-case-flag">${c.country}</span><h3>${c.title}</h3></div>`;
+  h += `<div class="ps-case-block"><span class="ps-case-label">The situation</span><p>${c.situation}</p></div>`;
+  h += `<div class="ps-case-block"><span class="ps-case-label">The model</span><p>${recipe ? recipe.name : c.model} — loaded on the canvas.</p></div>`;
+  h += `<div class="ps-case-block"><span class="ps-case-label">Watch it happen</span><p>${c.watch}</p>`;
+  if (recipe && recipe.chips && c.moves){
+    h += `<div class="ps-chips">`;
+    c.moves.forEach(mid => {
+      const idx = recipe.chips.findIndex(x => x.id === mid);
+      if (idx >= 0){ const ch = recipe.chips[idx]; const on = !!plotStudioState.activeChips[ch.id];
+        h += `<button class="ps-chip ${on?'active':''}" onclick="psApplyChip(PLOT_RECIPE_INDEX['${recipe.id}'].chips[${idx}])"><span>${ch.glyph}</span>${ch.label}</button>`; }
+    });
+    h += `</div>`;
+  }
+  h += `</div>`;
+  h += `<div class="ps-case-block ps-case-takeaway"><span class="ps-case-label">Takeaway</span><p>${c.takeaway}</p></div>`;
+  return h;
+}
 
 function enterPlotStudio() {
   const host = document.getElementById('live-graph-host');
@@ -8158,10 +8496,10 @@ function updatePlotTitle() {
   const diffEl = document.getElementById('cms-difficulty');
   const subEl = document.getElementById('cms-subtitle');
   if (titleEl) titleEl.textContent = plotStudioState.plotName || 'Untitled plot';
-  if (classEl) classEl.textContent = recipe ? recipe.topic : 'Plot mode';
-  if (domEl) domEl.textContent = recipe ? recipe.name : '';
-  if (diffEl) diffEl.textContent = 'Build your own';
-  if (subEl) subEl.textContent = '';
+  if (classEl) classEl.textContent = recipe ? recipe.topic : 'Plot studio';
+  if (domEl) domEl.textContent = recipe ? psDomainLabel(recipe) : 'Microeconomics';
+  if (diffEl) diffEl.textContent = recipe ? (recipe.diff.charAt(0).toUpperCase()+recipe.diff.slice(1)) : 'Editable';
+  if (subEl) subEl.textContent = recipe ? 'Drag any point, bend with the sliders, or tap a move — the curve reacts live.' : '';
   // footer hint (matches design)
   const curious = document.getElementById('canvas-curious');
   if (curious) curious.style.display = 'flex';
@@ -8348,6 +8686,7 @@ function psSetName2(val){ plotStudioState.plotName=val; updatePlotTitle(); }
 function psToggleTopic(topic){ plotStudioState.openTopic = plotStudioState.openTopic===topic?null:topic; buildPlotStudio(); }
 
 function psDiffColor(d){ return d==='easy' ? '#7BC47F' : d==='medium' ? getCSSVar('--gold') : '#E97070'; }
+function psDomainLabel(r){ const macro=['National income','External sector']; return (r && macro.includes(r.topic)) ? 'Macroeconomics' : 'Microeconomics'; }
 function psEqnHtml(d, line){
   const yN = lgState.scn.axes.yName, xN = lgState.scn.axes.xName;
   if (d.kind === 'math') {
@@ -8371,9 +8710,13 @@ function buildPlotStudio() {
   h += `<div class="ps-subtabs">
     <button class="ps-subtab ${st.subTab==='library'?'active':''}" onclick="psSetSubTab('library')">Library</button>
     <button class="ps-subtab ${st.subTab==='edit'?'active':''}" onclick="psSetSubTab('edit')">Edit plot</button>
+    <button class="ps-subtab ${(st.subTab==='cases'||st.subTab==='case')?'active':''}" onclick="psSetSubTab('cases')">Case studies</button>
   </div>`;
   h += `<div class="ps-body">`;
-  h += st.subTab === 'library' ? psRenderLibrary() : psRenderEdit(recipe);
+  if (st.subTab === 'library') h += psRenderLibrary();
+  else if (st.subTab === 'cases') h += psRenderCases();
+  else if (st.subTab === 'case') h += psRenderCaseNarrative();
+  else h += psRenderEdit(recipe);
   h += `</div>`;
   host.innerHTML = h;
 }
@@ -8653,6 +8996,22 @@ function buildScenarioLive(scenario) {
     };
     if (d.yfull != null) cfg.verticals = [{ x: d.yfull, label:'Yꜰ', color:getCSSVar('--gold') }];
     return cfg;
+  }
+
+  // ---- CIRCULAR FLOW: injections = withdrawals ----
+  if (g === 'jw') {
+    const XM = 100, YM = 60;
+    const w = d.w || { intercept:4, slope:0.5 };
+    const j = d.j != null ? d.j : 25;
+    const datasets = [
+      DSET('W','Withdrawals (S+T+M)','up','W', [[0,w.intercept],[XM, w.intercept + w.slope*XM]], {eqRole:true, color:getCSSVar('--curve-s')}),
+      DSET('J','Injections (I+G+X)','flat','J', [[0,j],[XM,j]], {eqRole:true, color:getCSSVar('--curve-shift')}),
+    ];
+    return {
+      axes:{xName:'Y',yName:'J,W',xLabel:'National income (Y)',yLabel:'Injections & withdrawals'},
+      domain:{xMax:XM, yMax:YM}, fmtX:v=>lgNum(v), fmtY:v=>lgNum(v),
+      datasets, showEq:true,
+    };
   }
 
   return null; // unsupported → canvas fallback
